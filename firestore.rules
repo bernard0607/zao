@@ -1,0 +1,118 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // --- Helper Functions ---
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+    function isAdmin() {
+      return isAuthenticated() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true;
+    }
+
+    // --- Users Collection ---
+    match /users/{userId} {
+      // Users can read their own profile; admins can read all
+      allow read: if isAuthenticated() && (isOwner(userId) || isAdmin());
+
+      // Users can update their own profile (except sensitive fields); admins can update any
+      allow update: if isAuthenticated() && (
+        (isOwner(userId) &&
+          !('isAdmin' in request.resource.data.keys() ||
+            'verified' in request.resource.data.keys() ||
+            'suspended' in request.resource.data.keys()) &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'displayName', 'photoURL', 'phoneNumber', 'location', 'updatedAt']))
+        || isAdmin()
+      );
+
+      // Only admins can set isAdmin, verified, suspended
+      allow update: if isAdmin();
+
+      // Users cannot create their profile directly (handled by backend)
+      allow create: if false;
+
+      // --- Favorites Subcollection ---
+      match /favorites/{favId} {
+        // Only the user can read/write their favorites
+        allow read, write: if isAuthenticated() && isOwner(userId);
+      }
+    }
+
+    // --- Posts Collection ---
+    match /posts/{postId} {
+      // Anyone can read posts
+      allow read: if true;
+
+      // Only authenticated users can create posts for themselves
+      allow create: if isAuthenticated() &&
+        request.resource.data.createdBy == request.auth.uid &&
+        request.resource.data.keys().hasAll(['title', 'description', 'price', 'category', 'location', 'phone', 'createdBy', 'createdAt']) &&
+        request.resource.data.title is string &&
+        request.resource.data.title.size() >= 3 &&
+        request.resource.data.title.size() <= 100 &&
+        request.resource.data.price is number &&
+        request.resource.data.price > 0;
+
+      // Only post owner or admin can update/delete
+      allow update, delete: if isAuthenticated() &&
+        (resource.data.createdBy == request.auth.uid || isAdmin());
+    }
+
+    // --- Ads Collection ---
+    match /ads/{adId} {
+      // Anyone can read ads
+      allow read: if true;
+
+      // Only authenticated users can create ads
+      allow create: if isAuthenticated() &&
+        request.resource.data.createdBy == request.auth.uid &&
+        request.resource.data.title is string &&
+        request.resource.data.title.size() >= 3 &&
+        request.resource.data.title.size() <= 100 &&
+        request.resource.data.content is string &&
+        request.resource.data.imageUrl is string &&
+        request.resource.data.isActive is bool &&
+        request.resource.data.expiresAt is timestamp;
+
+      // Only ad owner or admin can update/delete
+      allow update, delete: if isAuthenticated() &&
+        (resource.data.createdBy == request.auth.uid || isAdmin());
+    }
+
+    // --- Blogs Collection ---
+    match /blogs/{blogId} {
+      // Anyone can read blogs
+      allow read: if true;
+
+      // Only admins can create, update, or delete blogs
+      allow create, update, delete: if isAdmin();
+    }
+
+    // --- Success Stories Collection ---
+    match /success-stories/{storyId} {
+      // Anyone can read success stories
+      allow read: if true;
+
+      // Only admins can create, update, or delete success stories
+      allow create, update, delete: if isAdmin();
+    }
+
+    // --- M-Pesa Transactions Collection ---
+    match /mpesaTransactions/{txnId} {
+      // Only the user who owns the transaction or admin can read
+      allow read: if isAuthenticated() &&
+        (resource.data.userId == request.auth.uid || isAdmin());
+
+      // Only backend/admin can write (users cannot create/update/delete directly)
+      allow write: if isAdmin();
+    }
+
+    // --- Default Deny All ---
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Create a new product post on Zaolink">
+    <meta name="keywords" content="post farm products, add produce listing, sell online agriculture, create market post, farmer post product Kenya, list produce Zaolink, Zaolink, sokomoja, sokoni, mamamboga,  kilimo biashara, farmers gold, agricultural gold, agriculture gold, mkulima smart, mavuno, what is the price of, kenya farmers, farmer zone kenya, Kenyan farmer, farmers network kenya, farmers, farmers agriculture, agriculture education, revolutionizing agriculture, smart farming, agrihub, farming revolution, farming in kenya, farmers choice, starting a farm from scratch, agriculture farming, dairy farming, farming vegetables, creative farm ideas, modern agriculture farming, farmlife, agriculture, investment, gen-z farmers, young farmers, genz farmers, farmers life, agriculture money, farming money, youth money, farming money, profitable farming, rich farming, free market, online market for farmers, farm produce Kenya, sell farm goods, connect buyers and farmers, agriculture platform Kenya, direct farm selling, farming ecommerce Kenya">
+    <title>Create Post - Zaolink</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="css/post-create.css">
+</head>
+<body>
+    
+     <header>
+        <div class="container">
+            <nav>
+                <div class="logo">
+                    <a href="index.html">
+                        <img src="images/zaolink-logo.png" alt="Zaolink Logo" class="logo-img">
+                        <span class="logo-text">Zaolink</span>
+                    </a>
+                </div>
+                <ul class="nav-links">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="user-profile.html">Profile</a></li>
+                    <!-- <li><a href="post-create.html" class="active">Add Product</a></li> -->
+                    <li><a href="settings.html">Settings</a></li>
+                    <li><a href="favorites.html">Favorites</a></li>
+                    <li><a href="chat.html">Chat</a></li>
+                </ul>
+                <div class="auth-buttons">
+                    <a href="login.html" class="btn btn-outline">Login</a>
+                    <a href="signup.html" class="btn btn-primary">Sign Up</a>
+                </div>
+                <div class="user-menu" style="display: none;">
+                    <span class="user-name">User</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="mobile-menu">
+                    <i class="fas fa-bars"></i>
+                </div>
+            </nav>
+        </div>
+    </header>
+    
+
+    <main>
+        <div class="container">
+            <div class="form-container">
+                <h2>Create New Product Post</h2>
+                <div id="alert-message" class="alert" style="display: none;"></div>
+                <form id="post-form">
+                    <div class="form-group">
+                        <div class="input-header">
+                            <label for="title">Product Title*</label>
+                            <span class="char-counter"><span id="title-char-count">0</span>/100</span>
+                        </div>
+                        <input type="text" id="title" name="title" maxlength="100" required 
+                               placeholder="e.g. Fresh Organic Tomatoes">
+                    </div>
+                    
+                    <div class="form-group">
+                        <div class="input-header">
+                            <label for="description">Description*</label>
+                            <span class="char-counter"><span id="desc-char-count">0</span>/1000</span>
+                        </div>
+                        <textarea id="description" name="description" rows="5" maxlength="1000" required 
+                                  placeholder="Describe your product in detail (quality, quantity available, etc.)"></textarea>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="price">Price*</label>
+                            <div class="price-input-group">
+                                <div class="price-input-wrapper">
+                                    <span class="price-prefix">KES</span>
+                                    <input type="number" id="price" name="price" required placeholder="e.g. 500" min="0" step="1">
+                                </div>
+                                <div class="price-unit-wrapper">
+                                    <span class="price-separator">per</span>
+                                    <select id="priceUnit" name="priceUnit" class="price-unit-select">
+                                        <option value="kg">kg</option>
+                                        <option value="g">100g</option>
+                                        <option value="piece" selected>piece</option>
+                                        <option value="dozen">dozen</option>
+                                        <option value="liter">liter</option>
+                                        <option value="bunch">bunch</option>
+                                        <option value="bag">bag</option>
+                                        <option value="crate">crate</option>
+                                        <option value="sack">sack</option>
+                                        <option value="other">other</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="category">Category*</label>
+                            <select id="category" name="category" required>
+                                <option value="">Select category</option>
+                                
+                                <!-- Fresh Produce -->
+                                <optgroup label="Fresh Produce">
+                                    <option value="vegetables">Vegetables</option>
+                                    <option value="fruits">Fruits</option>
+                                    <option value="herbs">Herbs & Spices</option>
+                                </optgroup>
+                                
+                                <!-- Animal Products -->
+                                <optgroup label="Animal Products">
+                                    <option value="dairy">Dairy & Eggs</option>
+                                    <option value="poultry">Poultry</option>
+                                    <option value="meat">Meat (Red/White)</option>
+                                    <option value="seafood">Seafood</option>
+                                    <option value="livestock">Live Animals</option>
+                                </optgroup>
+                                
+                                <!-- Staples -->
+                                <optgroup label="Staples & Grains">
+                                    <option value="grains">Grains & Cereals</option>
+                                    <option value="pulses">Pulses & Legumes</option>
+                                    <option value="flour">Flour & Meals</option>
+                                </optgroup>
+                                
+                                <!-- Processed Foods -->
+                                <optgroup label="Processed Foods">
+                                    <option value="oils">Oils & Fats</option>
+                                    <option value="beverages">Beverages</option>
+                                    <option value="processed">Other Processed Foods</option>
+                                </optgroup>
+                                
+                                <!-- Other -->
+                                <optgroup label="Other">
+                                    <option value="seeds">Seeds & Seedlings</option>
+                                    <option value="equipment">Farming Equipment</option>
+                                    <option value="other">Other Products</option>
+                                </optgroup>
+                                
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="location">Location*</label>
+                            <input type="text" id="location" name="location" required placeholder="e.g. Nairobi, Kiambu">
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Contact Phone*</label>
+                            <input type="tel" id="phone" name="phone" required placeholder="e.g. 0712345678">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="images">Product Images*</label>
+                        <div class="image-upload-container">
+                            <div class="image-preview" id="image-preview">
+                                <div class="upload-placeholder">
+                                    <i class="fas fa-camera"></i>
+                                    <span>Click to upload images</span>
+                                </div>
+                            </div>
+                            <input type="file" id="images" name="images" accept="image/*" multiple style="display: none;">
+                        </div>
+                        <p class="help-text">Upload at least one clear photo of your product (max 3 images)</p>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <div class="form-actions-left">
+                            <button type="button" id="save-draft-btn" class="btn btn-outline">
+                                <i class="far fa-save"></i> Save Draft
+                            </button>
+                        </div>
+                        <div class="form-actions-right">
+                            <button type="button" id="preview-btn" class="btn btn-outline">
+                                <i class="far fa-eye"></i> Preview
+                            </button>
+                            <button type="submit" class="btn btn-primary" id="submit-btn">
+                                <i class="fas fa-plus-circle"></i> Create Post
+                            </button>
+                        </div>
+                    </div>
+                    <div id="draft-status" class="draft-status"></div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2025 Zaolink. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- Preview Modal -->
+    <div id="preview-modal" class="preview-modal">
+        <div class="preview-content">
+            <h2>Preview Your Post</h2>
+            <div class="preview-body">
+                <div class="preview-images" id="preview-images">
+                    <!-- Images will be inserted here -->
+                </div>
+                <h3 id="preview-title"></h3>
+                <p class="preview-price" id="preview-price"></p>
+                <p class="preview-location" id="preview-location"></p>
+                <div class="preview-description">
+                    <h4>Description</h4>
+                    <p id="preview-description"></p>
+                </div>
+                <div class="preview-contact">
+                    <h4>Contact</h4>
+                    <p id="preview-phone"></p>
+                </div>
+            </div>
+            <div class="preview-actions">
+                <button type="button" id="close-preview" class="btn btn-outline">
+                    <i class="fas fa-arrow-left"></i> Back to Edit
+                </button>
+                <button type="button" id="submit-from-preview" class="btn btn-primary">
+                    <i class="fas fa-check"></i> Submit Post
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js" type="module"></script>
+    <script src="js/firebase.js" type="module"></script>
+    <script src="js/auth.js" type="module"></script>
+    <script src="js/posts.js" type="module"></script>
+    <script src="js/post-create.js" type="module"></script>
+</body>
+</html>

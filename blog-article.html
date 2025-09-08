@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Read the full blog post on Zaolink">
+    <title>Blog Post - Zaolink</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4CAF50;
+            --secondary-color: #2a6013;
+            --accent-color: #e1efd6;
+            --light-bg: #f8fbf3;
+            --text-dark: #333;
+            --text-medium: #666;
+            --text-light: #888;
+            --border-color: #e0e0e0;
+            --shadow-sm: 0 2px 5px rgba(0,0,0,0.1);
+            --radius-md: 8px;
+        }
+        
+        body {
+            background-color: var(--light-bg);
+            color: var(--text-dark);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Header */
+        .article-header {
+            text-align: center;
+            margin: 2rem 0 3rem;
+            padding: 40px 0;
+            background-color: white;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .article-header h1 {
+            color: var(--secondary-color);
+            font-size: 2.5rem;
+            margin: 0 auto 1.5rem;
+            max-width: 800px;
+            line-height: 1.3;
+        }
+        
+        .article-meta {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin-top: 1.5rem;
+            color: var(--text-medium);
+            font-size: 0.95rem;
+        }
+        
+        .article-meta span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .article-meta i {
+            color: var(--primary-color);
+        }
+        
+        /* Back Button */
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--primary-color);
+            text-decoration: none;
+            margin: 2rem 0;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .back-button:hover {
+            color: var(--secondary-color);
+            transform: translateX(-5px);
+        }
+        
+        /* Loading and Error States */
+        .loading, .error, .not-found {
+            text-align: center;
+            padding: 4rem 2rem;
+            font-size: 1.1rem;
+        }
+        
+        .loading i, .error i, .not-found i {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--primary-color);
+        }
+        
+        .error {
+            color: #d32f2f;
+        }
+        
+        /* Article Content */
+        .article-content {
+            max-width: 800px;
+            margin: 0 auto 4rem;
+            line-height: 1.8;
+            color: var(--text-dark);
+            background: white;
+            padding: 2.5rem;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .article-content p {
+            margin-bottom: 1.5rem;
+        }
+        
+        .article-content img {
+            max-width: 100%;
+            height: auto;
+            border-radius: var(--radius-md);
+            margin: 2rem 0;
+        }
+        
+        .featured-image {
+            width: 100%;
+            max-height: 500px;
+            object-fit: cover;
+            border-radius: var(--radius-md);
+            margin: 2rem 0;
+        }
+        
+        .article-content h2 {
+            color: var(--secondary-color);
+            margin: 2.5rem 0 1.5rem;
+            font-size: 1.8rem;
+        }
+        
+        .article-content h3 {
+            color: var(--secondary-color);
+            margin: 2rem 0 1rem;
+            font-size: 1.4rem;
+        }
+        
+        /* Tags */
+        .article-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 2rem 0;
+        }
+        
+        .tag {
+            background: var(--accent-color);
+            color: var(--secondary-color);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        
+        .tag:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        /* Share Buttons */
+        .share-buttons {
+            display: flex;
+            gap: 15px;
+            margin: 3rem 0;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .share-button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #f5f5f5;
+            color: var(--text-medium);
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+        
+        .share-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        
+        .share-button.facebook:hover { background: #3b5998; color: white; }
+        .share-button.twitter:hover { background: #1DA1F2; color: white; }
+        .share-button.linkedin:hover { background: #0077B5; color: white; }
+        .share-button.whatsapp:hover { background: #25D366; color: white; }
+        
+        /* Related Posts */
+        .related-posts {
+            margin: 4rem 0;
+            padding-top: 3rem;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .related-posts h2 {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: var(--secondary-color);
+        }
+        
+        .related-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+        
+        .related-card {
+            background: white;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .related-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .related-card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+        }
+        
+        .related-card-body {
+            padding: 20px;
+        }
+        
+        .related-card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            color: var(--secondary-color);
+        }
+        
+        .related-card .date {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-bottom: 10px;
+            display: block;
+        }
+        
+        @media (max-width: 768px) {
+            .article-header h1 {
+                font-size: 2rem;
+                padding: 0 20px;
+            }
+            
+            .article-meta {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .article-content {
+                padding: 1.5rem;
+            }
+            
+            .related-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">
+                    <a href="index.html">
+                        <img src="images/zaolink-logo.png" alt="Zaolink Logo" class="logo-img">
+                        <span class="logo-text">Zaolink</span>
+                    </a>
+                </div>
+                <ul class="nav-links">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="posts.html">Products</a></li>
+                    <li><a href="about-us.html">About Us</a></li>
+                    <li><a href="blog.html" class="active">Blog</a></li>
+                    <li><a href="success-stories.html">Success Stories</a></li>
+                    <li><a href="faq.html">FAQ</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                </ul>
+                <div class="auth-buttons">
+                    <a href="login.html" class="btn btn-outline">Login</a>
+                    <a href="signup.html" class="btn btn-primary">Sign Up</a>
+                </div>
+                <div class="mobile-menu">
+                    <i class="fas fa-bars"></i>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <a href="blog.html" class="back-button">
+            <i class="fas fa-arrow-left"></i> Back to Blog
+        </a>
+        
+        <!-- Article will be loaded here -->
+        <div id="article-container">
+            <div class="loading">
+                <i class="fas fa-spinner fa-spin"></i>
+                <p>Loading article...</p>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2025 Zaolink. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/firebase.js" type="module"></script>
+    <script src="js/auth.js" type="module"></script>
+    <script type="module">
+        // Import Firebase modules
+        import { db } from './js/firebase.js';
+        import { 
+            doc, 
+            getDoc, 
+            updateDoc, 
+            increment, 
+            collection, 
+            query, 
+            where, 
+            limit, 
+            getDocs, 
+            orderBy 
+        } from 'https://www.gstatic.com/firebasejs/9.6.10/firebase-firestore.js';
+        
+        // Main function to initialize the page
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                // Get post ID from URL
+                const urlParams = new URLSearchParams(window.location.search);
+                const postId = urlParams.get('id');
+                
+                if (!postId) {
+                    showError('No post ID provided');
+                    return;
+                }
+                
+                // Fetch and display the blog post
+                const post = await fetchBlogPost(postId);
+                if (post) {
+                    displayBlogPost(post);
+                    // Increment view count
+                    await incrementViewCount(postId);
+                    // Load related posts
+                    await loadRelatedPosts(postId, post.category);
+                }
+                
+            } catch (error) {
+                console.error('Error:', error);
+                showError('Failed to load the blog post. Please try again later.');
+            }
+        });
+        
+        // Function to fetch a single blog post by ID
+        async function fetchBlogPost(postId) {
+            try {
+                const postRef = doc(db, 'blogs', postId);
+                const postSnap = await getDoc(postRef);
+                
+                if (!postSnap.exists()) {
+                    showNotFound();
+                    return null;
+                }
+                
+                return {
+                    id: postSnap.id,
+                    ...postSnap.data()
+                };
+                
+            } catch (error) {
+                console.error('Error fetching blog post:', error);
+                throw error;
+            }
+        }
+        
+        // Function to increment view count
+        async function incrementViewCount(postId) {
+            try {
+                const postRef = doc(db, 'blogs', postId);
+                await updateDoc(postRef, {
+                    views: increment(1)
+                });
+            } catch (error) {
+                console.error('Error updating view count:', error);
+                // Don't throw error as it's not critical
+            }
+        }
+        
+        // Function to display error message
+        function showError(message) {
+            const container = document.getElementById('article-container');
+            container.innerHTML = `
+                <div class="error">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <p>${message}</p>
+                    <a href="blog.html" class="btn btn-primary">Back to Blog</a>
+                </div>
+            `;
+        }
+        
+        // Function to show not found message
+        function showNotFound() {
+            const container = document.getElementById('article-container');
+            container.innerHTML = `
+                <div class="not-found">
+                    <i class="far fa-file-alt"></i>
+                    <h2>Post Not Found</h2>
+                    <p>The requested blog post could not be found.</p>
+                    <a href="blog.html" class="btn btn-primary">Back to Blog</a>
+                </div>
+            `;
+        }
+        
+        // Function to display the blog post
+        function displayBlogPost(post) {
+            const container = document.getElementById('article-container');
+            const postDate = post.createdAt?.toDate() || new Date();
+            const formattedDate = postDate.toLocaleDateString('en-US', { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+            
+            // Create HTML for the post
+            let html = `
+                <article>
+                    <header class="article-header">
+                        <h1>${escapeHtml(post.title)}</h1>
+                        <div class="article-meta">
+                            <span><i class="far fa-user"></i> ${escapeHtml(post.authorName || 'Admin')}</span>
+                            <span><i class="far fa-calendar-alt"></i> ${formattedDate}</span>
+                            <span><i class="far fa-eye"></i> ${(post.views || 0) + 1} views</span>
+                        </div>
+                    </header>
+                    
+                    <div class="article-content">
+                        ${post.imageUrl ? `<img src="${escapeHtml(post.imageUrl)}" alt="${escapeHtml(post.title)}" class="featured-image">` : ''}
+                        ${post.content || '<p>No content available.</p>'}
+                        
+                        ${post.tags?.length ? `
+                            <div class="article-tags">
+                                <i class="fas fa-tags"></i>
+                                ${post.tags.map(tag => `
+                                    <a href="blog.html?tag=${encodeURIComponent(tag)}" class="tag">${escapeHtml(tag)}</a>
+                                `).join('')}
+                            </div>
+                        ` : ''}
+                        
+                        <div class="share-buttons">
+                            <span>Share:</span>
+                            <a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}" 
+                               target="_blank" 
+                               class="share-button facebook"
+                               aria-label="Share on Facebook">
+                                <i class="fab fa-facebook-f"></i>
+                            </a>
+                            <a href="https://twitter.com/intent/tweet?url=${encodeURIComponent(window.location.href)}&text=${encodeURIComponent(post.title)}" 
+                               target="_blank" 
+                               class="share-button twitter"
+                               aria-label="Share on Twitter">
+                                <i class="fab fa-twitter"></i>
+                            </a>
+                            <a href="https://www.linkedin.com/shareArticle?mini=true&url=${encodeURIComponent(window.location.href)}&title=${encodeURIComponent(post.title)}" 
+                               target="_blank" 
+                               class="share-button linkedin"
+                               aria-label="Share on LinkedIn">
+                                <i class="fab fa-linkedin-in"></i>
+                            </a>
+                            <a href="https://wa.me/?text=${encodeURIComponent(post.title + ' ' + window.location.href)}" 
+                               target="_blank" 
+                               class="share-button whatsapp"
+                               aria-label="Share on WhatsApp">
+                                <i class="fab fa-whatsapp"></i>
+                            </a>
+                        </div>
+                    </div>
+                </article>
+                
+                <div class="related-posts">
+                    <h2>You Might Also Like</h2>
+                    <div class="related-grid" id="related-posts">
+                        <div class="loading">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <p>Loading related posts...</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            container.innerHTML = html;
+            
+            // Scroll to top of the page
+            window.scrollTo(0, 0);
+        }
+        
+        // Helper function to escape HTML
+        function escapeHtml(unsafe) {
+            if (!unsafe) return '';
+            return unsafe
+                .toString()
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+        
+        // Function to load related posts
+        async function loadRelatedPosts(currentPostId, category) {
+            const relatedPostsContainer = document.getElementById('related-posts');
+            if (!relatedPostsContainer) return;
+            
+            try {
+                // First try to get posts from the same category
+                let postsQuery = query(
+                    collection(db, 'blogs'),
+                    where('status', '==', 'published'),
+                    where('__name__', '!=', currentPostId),
+                    where('category', '==', category),
+                    orderBy('createdAt', 'desc'),
+                    limit(3)
+                );
+                
+                let querySnapshot = await getDocs(postsQuery);
+                
+                // If no posts found in the same category, get latest posts
+                if (querySnapshot.empty) {
+                    postsQuery = query(
+                        collection(db, 'blogs'),
+                        where('status', '==', 'published'),
+                        where('__name__', '!=', currentPostId),
+                        orderBy('createdAt', 'desc'),
+                        limit(3)
+                    );
+                    querySnapshot = await getDocs(postsQuery);
+                }
+                
+                if (querySnapshot.empty) {
+                    relatedPostsContainer.innerHTML = '<p>No related posts found.</p>';
+                    return;
+                }
+                
+                const posts = querySnapshot.docs.map(doc => ({
+                    id: doc.id,
+                    ...doc.data(),
+                    createdAt: doc.data().createdAt?.toDate() || new Date()
+                }));
+                
+                displayRelatedPosts(posts);
+                
+            } catch (error) {
+                console.error('Error loading related posts:', error);
+                relatedPostsContainer.innerHTML = '<p class="error">Failed to load related posts.</p>';
+            }
+        }
+        
+        // Function to display related posts
+        function displayRelatedPosts(posts) {
+            const relatedPostsContainer = document.getElementById('related-posts');
+            if (!relatedPostsContainer) return;
+            
+            if (!posts || posts.length === 0) {
+                relatedPostsContainer.innerHTML = '<p>No related posts found.</p>';
+                return;
+            }
+            
+            const postsHtml = posts.map(post => {
+                const postDate = post.createdAt?.toDate() || new Date();
+                const formattedDate = postDate.toLocaleDateString('en-US', { 
+                    year: 'numeric', 
+                    month: 'short', 
+                    day: 'numeric' 
+                });
+                
+                return `
+                    <a href="blog-article.html?id=${post.id}" class="related-card">
+                        <img src="${post.imageUrl || 'images/default-blog.jpg'}" 
+                             alt="${escapeHtml(post.title)}" 
+                             loading="lazy"
+                             onerror="this.src='images/default-blog.jpg'"
+                        >
+                        <div class="related-card-body">
+                            <h3>${escapeHtml(post.title)}</h3>
+                            <span class="date">${formattedDate}</span>
+                        </div>
+                    </a>
+                `;
+            }).join('');
+            
+            relatedPostsContainer.innerHTML = postsHtml;
+        }
+    </script>
+</body>
+</html>

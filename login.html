@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Login to your Zaolink account to access Kenya's #1 agricultural marketplace">
+    <meta name="keywords" content="Zaolink login, farmer account access, seller login, buy farm products login, login agriculture portal, ecommerce farming sign in">
+    <title>Login - Zaolink</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            background-color: #f8fbf3;
+            background-image: linear-gradient(135deg, #f8fbf3 0%, #e1efd6 100%);
+        }
+        
+        .auth-container {
+            display: flex;
+            min-height: calc(100vh - 160px);
+            padding: 40px 0;
+        }
+        
+        .form-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            margin: auto;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .form-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background: linear-gradient(90deg, #4CAF50, #2a6013);
+        }
+        
+        .form-container h2 {
+            color: #2a6013;
+            margin-bottom: 30px;
+            font-size: 2rem;
+            text-align: center;
+        }
+        
+        .form-group {
+            margin-bottom: 24px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-group input:focus {
+            border-color: #4CAF50;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.2);
+        }
+        
+        .btn-primary {
+            background-color: #4CAF50;
+            color: white;
+            padding: 14px 20px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            width: 100%;
+            margin-top: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .btn-primary:hover {
+            background-color: #3d8b40;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+        
+        .form-footer {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 0.95rem;
+        }
+        
+        .form-footer a {
+            color: #4CAF50;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+        
+        .form-footer a:hover {
+            color: #2a6013;
+            text-decoration: underline;
+        }
+        
+        .alert {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+            font-size: 0.95rem;
+        }
+        
+        .alert-info {
+            background-color: #e1f5fe;
+            color: #0277bd;
+            border: 1px solid #b3e5fc;
+        }
+        
+        .alert-danger {
+            background-color: #ffebee;
+            color: #c62828;
+            border: 1px solid #ffcdd2;
+        }
+        
+        .alert-success {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            border: 1px solid #c8e6c9;
+        }
+        
+        .social-proof {
+            background: #f9f9f9;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 40px;
+            text-align: center;
+        }
+        
+        .social-proof p {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 12px;
+        }
+        
+        .customer-logos {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .customer-logos i {
+            font-size: 1.2rem;
+            color: #4CAF50;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">
+                    <a href="index.html">
+                        <img src="images/zaolink-logo.png" alt="Zaolink Logo" class="logo-img">
+                        <span class="logo-text">Zaolink</span>
+                    </a>
+                </div>
+                <div class="auth-buttons">
+                    <a href="login.html" class="btn btn-outline">Login</a>
+                    <a href="signup.html" class="btn btn-primary">Sign Up</a>
+                </div>
+                <div class="mobile-menu">
+                    <i class="fas fa-bars"></i>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="auth-container">
+            <div class="form-container">
+                <h2>Welcome Back!</h2>
+                <div id="alert-message" class="alert" style="display: none;"></div>
+                <form id="login-form">
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" name="email" placeholder="Enter your email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" name="password" placeholder="Enter your password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Login <i class="fas fa-sign-in-alt"></i></button>
+                </form>
+                <div class="form-footer">
+                    <p>Don't have an account? <a href="signup.html">Sign up</a></p>
+                    <p><a href="forgot-password.html">Forgot password?</a></p>
+                </div>
+                
+                <div class="social-proof">
+                    <p>Join thousands of farmers and buyers on Kenya's leading agricultural marketplace</p>
+                    <div class="customer-logos">
+                        <i class="fas fa-user-check"></i> 8,500+ registered users
+                        <i class="fas fa-shopping-basket"></i> 25,000+ products
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2025 Zaolink. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+    
+    <script src="js/main.js" type="module"></script>
+    <script src="js/firebase.js" type="module"></script>
+    <script src="js/auth.js" type="module"></script>
+    <script type="module">
+        import { login, redirectBasedOnAuth } from './js/auth.js';
+        import { getDoc, doc, db } from './js/firebase.js';
+        
+        document.addEventListener('DOMContentLoaded', async () => {
+            const loginForm = document.getElementById('login-form');
+            const alertMessage = document.getElementById('alert-message');
+            const submitButton = loginForm.querySelector('button[type="submit"]');
+            
+            // Check if there's a redirect parameter to preserve
+            const urlParams = new URLSearchParams(window.location.search);
+            const redirectUrl = urlParams.get('redirect');
+            
+            // Redirect if already logged in
+            await redirectBasedOnAuth();
+            
+            // Handle login form submission
+            loginForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                // Disable button and show loading state
+                submitButton.disabled = true;
+                submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Logging in...';
+                
+                const email = document.getElementById('email').value;
+                const password = document.getElementById('password').value;
+                
+                try {
+                    // Show loading message
+                    alertMessage.style.display = 'block';
+                    alertMessage.className = 'alert alert-info';
+                    alertMessage.textContent = 'Logging in...';
+                    
+                    const result = await login(email, password);
+                    
+                    if (result.success) {
+                        alertMessage.style.display = 'block';
+                        alertMessage.className = 'alert alert-success';
+                        alertMessage.textContent = 'Login successful! Redirecting...';
+                        
+                        // Let redirectBasedOnAuth handle the redirection
+                        // It will use redirectUrl if present, or default based on role.
+                        await redirectBasedOnAuth(); 
+                    } else {
+                        alertMessage.style.display = 'block';
+                        alertMessage.className = 'alert alert-danger';
+                        alertMessage.textContent = result.error || 'Login failed. Please check your credentials.';
+                        
+                        // Reset button
+                        submitButton.disabled = false;
+                        submitButton.innerHTML = 'Login';
+                    }
+                } catch (error) {
+                    console.error('Login error:', error);
+                    alertMessage.style.display = 'block';
+                    alertMessage.className = 'alert alert-danger';
+                    alertMessage.textContent = error.message || 'Login failed. Please try again.';
+                    
+                    // Reset button
+                    submitButton.disabled = false;
+                    submitButton.innerHTML = 'Login';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+
+
+
+

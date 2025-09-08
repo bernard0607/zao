@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Manage product promotions - Zaolink Admin">
+    <title>Promotion Management - Zaolink Admin</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Emergency fix for stuck modals */
+        .modal-force-hidden {
+            display: none !important;
+            opacity: 0 !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+        }
+        
+        .emergency-close {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            z-index: 10000;
+            background: #ff3860;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 8px 15px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+        
+        .filter-controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .filter-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .filter-group label {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .filter-group select {
+            padding: 8px 12px;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+            background-color: #fff;
+            font-size: 0.9rem;
+        }
+        
+        .filter-badge {
+            display: inline-block;
+            font-size: 0.7rem;
+            background-color: #e0f2f1;
+            color: #00796b;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+        
+        .search-wrapper {
+            flex-grow: 1;
+            max-width: 300px;
+        }
+        
+        .expiry-days.expiring-soon {
+            color: #f44336;
+            font-weight: bold;
+        }
+        
+        .pagination {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .pagination button {
+            background: none;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 5px 10px;
+            cursor: pointer;
+        }
+        
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        @media (max-width: 768px) {
+            .filter-controls {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .search-wrapper {
+                max-width: 100%;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body class="admin-dashboard">
+    <!-- Emergency close button for stuck popups -->
+    <button id="emergency-close" class="emergency-close" style="display:none;">Close Stuck Popup</button>
+    <aside class="admin-sidebar">
+        <div class="admin-sidebar-header">
+            <h2>Zaolink Admin</h2>
+        </div>
+        <nav class="admin-sidebar-nav">
+            <ul>
+                <li><a href="admin.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                <li><a href="admin-promotion-management.html" class="active"><i class="fas fa-bullhorn"></i> Promotions</a></li>
+                <li><a href="blog-admin.html"><i class="fas fa-blog"></i> Blog Posts</a></li>
+                <li><a href="ad-management.html"><i class="fas fa-ad"></i> Ad Management</a></li>
+                <li><a href="success-stories-admin.html"><i class="fas fa-star"></i> Success Stories</a></li>
+                <li><a href="user-management.html"><i class="fas fa-users"></i> Users</a></li>
+                <li><a href="index.html"><i class="fas fa-globe"></i> View Site</a></li>
+                <li><a href="#" id="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <main class="admin-main">
+        <div class="admin-header">
+            <h1>Promotion Management</h1>
+            <button id="refresh-btn" class="btn btn-outline">
+                <i class="fas fa-sync-alt"></i> Refresh
+            </button>
+        </div>
+        
+        <div class="admin-card">
+            <div class="table-header">
+                <h3>Active Promotions</h3>
+                <div class="table-actions">
+                    <input type="text" id="search-promotions" placeholder="Search promotions...">
+                </div>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="table" id="promotions-table">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Seller</th>
+                            <th>Type</th>
+                            <th>Price</th>
+                            <th>Started</th>
+                            <th>Expires</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td colspan="7" class="loading">Loading promotions...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="table-footer">
+                <div class="filter-controls">
+                    <div class="search-wrapper">
+                        <div class="search-box">
+                            <input type="text" id="search-promotions" placeholder="Search promotions...">
+                            <i class="fas fa-search"></i>
+                        </div>
+                    </div>
+                    <div class="filter-options">
+                        <div class="filter-group">
+                            <label for="type-filter">Filter by type:</label>
+                            <select id="type-filter">
+                                <option value="all">All Types</option>
+                                <option value="daily">Daily</option>
+                                <option value="weekly">Weekly</option>
+                                <option value="monthly">Monthly</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="status-filter">Filter by status:</label>
+                            <select id="status-filter">
+                                <option value="all">All Status</option>
+                                <option value="active">Active</option>
+                                <option value="expiring">Expiring Soon</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="pagination">
+                    <button id="prev-page" disabled><i class="fas fa-chevron-left"></i></button>
+                    <span id="page-info">Page 1 of 1</span>
+                    <button id="next-page" disabled><i class="fas fa-chevron-right"></i></button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="admin-card">
+            <h3>Promotion Statistics</h3>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h4>Active Promotions</h4>
+                    <p id="active-promo-count">0</p>
+                </div>
+                <div class="stat-card">
+                    <h4>Daily Promotions</h4>
+                    <p id="daily-promo-count">0</p>
+                </div>
+                <div class="stat-card">
+                    <h4>Weekly Promotions</h4>
+                    <p id="weekly-promo-count">0</p>
+                </div>
+                <div class="stat-card">
+                    <h4>Monthly Promotions</h4>
+                    <p id="monthly-promo-count">0</p>
+                </div>
+            </div>
+            
+            <div class="chart-container">
+                <canvas id="promotion-chart"></canvas>
+            </div>
+        </div>
+    </main>
+
+    <!-- Cancel Promotion Modal -->
+    <div class="modal" id="cancel-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Cancel Promotion</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to cancel this promotion?</p>
+                <p><strong>Product:</strong> <span id="modal-product-name"></span></p>
+                <p><strong>Seller:</strong> <span id="modal-seller-name"></span></p>
+                <p><strong>Remaining Time:</strong> <span id="modal-remaining-time"></span></p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline modal-close">No, Keep It</button>
+                <button class="btn btn-danger" id="confirm-cancel">Yes, Cancel Promotion</button>
+            </div>
+        </div>
+    </div>
+    <script src="js/main.js" type="module"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/firebase.js" type="module"></script>
+    <script src="js/auth.js" type="module"></script>
+    <script src="js/admin.js" type="module"></script>
+    <script type="module">
+        import { verifyAdmin, getAllPromotions, cancelPromotion, getAllUsers } from './js/admin.js';
+        import { logout } from './js/auth.js';
+        import { serverTimestamp } from './js/firebase.js';
+        
+        // Global variables
+        let allPromotions = [];
+        let allUsers = [];
+        let currentPage = 1;
+        const itemsPerPage = 10;
+        let promotionChart = null;
+        let isLoading = false;
+        
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Force close any open modals immediately
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.style.display = 'none';
+                modal.classList.add('modal-force-hidden');
+            });
+            
+            // Show emergency close button after 5 seconds if any modals are still visible
+            setTimeout(() => {
+                const visibleModals = Array.from(document.querySelectorAll('.modal')).filter(modal => {
+                    const display = window.getComputedStyle(modal).getPropertyValue('display');
+                    return display !== 'none';
+                });
+                
+                if (visibleModals.length > 0) {
+                    const emergencyBtn = document.getElementById('emergency-close');
+                    emergencyBtn.style.display = 'block';
+                    emergencyBtn.addEventListener('click', () => {
+                        document.querySelectorAll('.modal').forEach(modal => {
+                            modal.style.display = 'none';
+                            modal.classList.add('modal-force-hidden');
+                        });
+                        document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+                            backdrop.remove();
+                        });
+                        document.body.classList.remove('modal-open');
+                        document.body.style.overflow = '';
+                        document.body.style.paddingRight = '';
+                        emergencyBtn.style.display = 'none';
+                    });
+                }
+            }, 5000);
+            
+            try {
+                // Show loading state
+                showLoadingIndicator();
+                
+                // Verify admin status
+                await verifyAdmin();
+                
+                // Load all users first (for seller names)
+                const usersResult = await getAllUsers();
+                if (usersResult.success) {
+                    allUsers = usersResult.users;
+                } else {
+                    console.error('Error loading users:', usersResult.error);
+                }
+                
+                // Load promotions data
+                await loadPromotions();
+                
+                // Setup event listeners
+                setupEventListeners();
+                
+                // Hide loading indicator
+                hideLoadingIndicator();
+            } catch (error) {
+                console.error('Error initializing promotion management:', error);
+                showErrorMessage('Failed to load promotion management. Please refresh the page.');
+                hideLoadingIndicator();
+            }
+        });
+        
+        function setupEventListeners() {
+            // Refresh button
+            document.getElementById('refresh-btn').addEventListener('click', async () => {
+                if (isLoading) return; // Prevent multiple simultaneous requests
+                
+                // Show refresh animation
+                const refreshBtn = document.getElementById('refresh-btn');
+                refreshBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Refreshing...';
+                refreshBtn.disabled = true;
+                
+                await loadPromotions();
+                
+                // Restore button state
+                refreshBtn.innerHTML = '<i class="fas fa-sync-alt"></i> Refresh';
+                refreshBtn.disabled = false;
+            });
+            
+            // Logout button
+            document.getElementById('logout-btn').addEventListener('click', async (e) => {
+                e.preventDefault();
+                try {
+                    await logout();
+                    window.location.href = 'login.html';
+                } catch (error) {
+                    console.error('Error during logout:', error);
+                    alert('Failed to log out. Please try again.');
+                }
+            });
+            
+            // Search functionality with debounce
+            const searchInput = document.getElementById('search-promotions');
+            let debounceTimeout;
+            searchInput.addEventListener('input', (e) => {
+                clearTimeout(debounceTimeout);
+                debounceTimeout = setTimeout(() => {
+                    applyFilters();
+                }, 300); // 300ms debounce delay
+            });
+            
+            // Clear search button
+            searchInput.addEventListener('keyup', (e) => {
+                if (e.key === 'Escape') {
+                    searchInput.value = '';
+                    applyFilters();
+                }
+            });
+            
+            // Type filter
+            document.getElementById('type-filter').addEventListener('change', () => {
+                applyFilters();
+            });
+            
+            // Status filter
+            document.getElementById('status-filter').addEventListener('change', () => {
+                applyFilters();
+            });
+            
+            // Pagination
+            document.getElementById('prev-page').addEventListener('click', () => {
+                if (currentPage > 1) {
+                    currentPage--;
+                    renderPromotions();
+                }
+            });
+            
+            document.getElementById('next-page').addEventListener('click', () => {
+                const totalPages = Math.ceil(allPromotions.length / itemsPerPage);
+                if (currentPage < totalPages) {
+                    currentPage++;
+                    renderPromotions();
+                }
+            });
+            
+            // Modal close buttons - Using function to keep code DRY
+            function setupModalCloseButtons() {
+                document.querySelectorAll('.modal-close').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        document.getElementById('cancel-modal').style.display = 'none';
+                    });
+                });
+            }
+            
+            // Setup initial modal close buttons
+            setupModalCloseButtons();
+            
+            // Close modal when clicking outside
+            document.getElementById('cancel-modal').addEventListener('click', (e) => {
+                if (e.target === document.getElementById('cancel-modal')) {
+                    document.getElementById('cancel-modal').style.display = 'none';
+                }
+            });
+            
+            // Add keyboard listener to close modal with Escape key
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && document.getElementById('cancel-modal').style.display === 'flex') {
+                    document.getElementById('cancel-modal').style.display = 'none';
+                }
+            });
+        }
+        
+        function showLoadingIndicator() {
+            isLoading = true;
+            const tableBody = document.querySelector('#promotions-table tbody');
+            tableBody.innerHTML = '<tr><td colspan="7" class="loading"><i class="fas fa-spinner fa-spin"></i> Loading promotions...</td></tr>';
+        }
+        
+        function hideLoadingIndicator() {
+            isLoading = false;
+        }
+        
+        function showErrorMessage(message) {
+            const tableBody = document.querySelector('#promotions-table tbody');
+            tableBody.innerHTML = `<tr><td colspan="7" class="error"><i class="fas fa-exclamation-circle"></i> ${message}</td></tr>`;
+        }
+        
+        async function loadPromotions() {
+            try {
+                showLoadingIndicator();
+                
+                // Reset filters to default state
+                document.getElementById('search-promotions').value = '';
+                document.getElementById('type-filter').value = 'all';
+                document.getElementById('status-filter').value = 'all';
+                
+                const result = await getAllPromotions();
+                
+                if (result.success) {
+                    // Process the promotions data
+                    allPromotions = result.promotions.map(promo => {
+                        try {
+                            // Ensure dates are properly handled
+                            return {
+                                ...promo,
+                                // Make sure createdAt is a Date object
+                                createdAt: promo.createdAt ? 
+                                    (promo.createdAt.toDate ? promo.createdAt.toDate() : new Date(promo.createdAt)) : 
+                                    new Date(),
+                                // Make sure promotion.expiresAt is a Date object
+                                promotion: {
+                                    ...promo.promotion,
+                                    expiresAt: promo.promotion?.expiresAt ? 
+                                        (promo.promotion.expiresAt.toDate ? promo.promotion.expiresAt.toDate() : new Date(promo.promotion.expiresAt)) : 
+                                        new Date()
+                                }
+                            };
+                        } catch (err) {
+                            console.error('Error processing promotion:', err, promo);
+                            // Return the original promotion data if there's an error
+                            return promo;
+                        }
+                    });
+                    
+                    // Filter out invalid promotions
+                    allPromotions = allPromotions.filter(promo => {
+                        return promo && promo.promotion && promo.id; // Ensure basic properties exist
+                    });
+                    
+                    // Sort by expiration date (newest first)
+                    allPromotions.sort((a, b) => {
+                        try {
+                            return new Date(b.promotion.expiresAt) - new Date(a.promotion.expiresAt);
+                        } catch (err) {
+                            return 0; // Default sort value if dates can't be compared
+                        }
+                    });
+                    
+                    // Update stats
+                    updatePromotionStats(allPromotions);
+                    
+                    // Reset to first page
+                    currentPage = 1;
+                    
+                    // Render table
+                    renderPromotions();
+                    
+                    // Initialize chart
+                    initPromotionChart(allPromotions);
+                    
+                    // Show success message if there were no promotions
+                    if (allPromotions.length === 0) {
+                        const tableBody = document.querySelector('#promotions-table tbody');
+                        tableBody.innerHTML = '<tr><td colspan="7" class="text-center"><i class="fas fa-info-circle"></i> No active promotions found</td></tr>';
+                    }
+                } else {
+                    showErrorMessage(`Error loading promotions: ${result.error || 'Unknown error'}`);
+                }
+            } catch (error) {
+                console.error('Error loading promotions:', error);
+                showErrorMessage('Failed to load promotions. Please try again.');
+            } finally {
+                hideLoadingIndicator();
+            }
+        }
+        
+        function renderPromotions() {
+            const tableBody = document.querySelector('#promotions-table tbody');
+            const startIdx = (currentPage - 1) * itemsPerPage;
+            const endIdx = startIdx + itemsPerPage;
+            const paginatedPromotions = allPromotions.slice(startIdx, endIdx);
+            
+            if (paginatedPromotions.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="7" class="text-center"><i class="fas fa-info-circle"></i> No active promotions found</td></tr>';
+                return;
+            }
+            
+            tableBody.innerHTML = '';
+            
+            paginatedPromotions.forEach(promo => {
+                // Get seller info
+                const seller = allUsers.find(u => u.id === promo.userId) || {};
+                
+                // Calculate days remaining
+                let expiresIn = 0;
+                try {
+                    // Handle potential date issues
+                    const now = new Date();
+                    const expiresAt = promo.promotion.expiresAt instanceof Date ? 
+                        promo.promotion.expiresAt : new Date(promo.promotion.expiresAt);
+                    
+                    expiresIn = Math.max(0, Math.ceil((expiresAt - now) / (1000 * 60 * 60 * 24)));
+                } catch (error) {
+                    console.error('Error calculating expiration time for promotion:', error);
+                }
+                
+                // Format promotion type for display
+                const promoType = promo.promotion?.type || 'unknown';
+                const formattedType = promoType.charAt(0).toUpperCase() + promoType.slice(1);
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>
+                        <div class="product-info">
+                            <span class="product-title">${promo.title || 'Untitled Product'}</span>
+                            ${promo.imageUrl ? `<img src="${promo.imageUrl}" alt="${promo.title}" class="product-thumbnail">` : ''}
+                        </div>
+                    </td>
+                    <td>
+                        <div class="seller-info">
+                            ${seller.name || 'Unknown'} 
+                            ${seller.verified ? '<span class="verified-badge" title="Verified Seller"><i class="fas fa-check-circle"></i></span>' : ''}
+                        </div>
+                    </td>
+                    <td><span class="promo-badge ${promoType}">${formattedType}</span></td>
+                    <td>KES ${promo.price || 0}</td>
+                    <td>${formatDate(promo.createdAt)}</td>
+                    <td>
+                        <div class="expiry-info">
+                            <span>${formatDate(promo.promotion.expiresAt)}</span>
+                            <span class="expiry-days ${expiresIn <= 3 ? 'expiring-soon' : ''}">
+                                ${expiresIn} day${expiresIn !== 1 ? 's' : ''} left
+                            </span>
+                        </div>
+                    </td>
+                    <td class="actions">
+                        <button class="btn-icon view-btn" data-id="${promo.id}" title="View Product">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="btn-icon cancel-btn" data-id="${promo.id}" title="Cancel Promotion">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+                
+                // Add event listeners to buttons
+                row.querySelector('.view-btn').addEventListener('click', () => {
+                    window.open(`posts.html?post=${promo.id}`, '_blank');
+                });
+                
+                row.querySelector('.cancel-btn').addEventListener('click', () => {
+                    showCancelModal(promo, seller);
+                });
+            });
+            
+            // Update pagination info
+            updatePagination();
+        }
+        
+        function showCancelModal(promo, seller) {
+            // Get the modal element
+            const modal = document.getElementById('cancel-modal');
+            
+            // First, ensure modal is properly reset and hidden
+            modal.style.display = 'none';
+            modal.classList.remove('modal-force-hidden');
+            
+            // Reset modal content
+            document.querySelector('.modal-body').innerHTML = `
+                <p>Are you sure you want to cancel this promotion?</p>
+                <p><strong>Product:</strong> <span id="modal-product-name"></span></p>
+                <p><strong>Seller:</strong> <span id="modal-seller-name"></span></p>
+                <p><strong>Remaining Time:</strong> <span id="modal-remaining-time"></span></p>
+            `;
+            
+            document.querySelector('.modal-footer').innerHTML = `
+                <button class="btn btn-outline modal-close">No, Keep It</button>
+                <button class="btn btn-danger" id="confirm-cancel">Yes, Cancel Promotion</button>
+            `;
+            
+            // Calculate days remaining
+            let expiresIn = 0;
+            let formattedExpiry = 'Unknown';
+            try {
+                // Handle potential date issues
+                const now = new Date();
+                const expiresAt = promo.promotion.expiresAt instanceof Date ? 
+                    promo.promotion.expiresAt : new Date(promo.promotion.expiresAt);
+                
+                expiresIn = Math.max(0, Math.ceil((expiresAt - now) / (1000 * 60 * 60 * 24)));
+                formattedExpiry = formatDate(expiresAt);
+            } catch (error) {
+                console.error('Error calculating expiration time for modal:', error);
+            }
+            
+            // Calculate refund information if applicable (for monthly and weekly promotions)
+            if (expiresIn > 3 && (promo.promotion.type === 'monthly' || promo.promotion.type === 'weekly')) {
+                const modalBody = document.querySelector('.modal-body');
+                modalBody.insertAdjacentHTML('beforeend', `<p class="refund-info"><i class="fas fa-info-circle"></i> Partial refund may apply for time remaining.</p>`);
+            }
+            
+            // Set content
+            document.getElementById('modal-product-name').textContent = promo.title || 'Untitled Product';
+            document.getElementById('modal-seller-name').textContent = seller.name || 'Unknown';
+            document.getElementById('modal-remaining-time').textContent = 
+                `${expiresIn} day${expiresIn !== 1 ? 's' : ''} (until ${formattedExpiry})`;
+            
+            // Remove any existing event listeners using cloned elements
+            const confirmBtn = document.getElementById('confirm-cancel');
+            const newConfirmBtn = confirmBtn.cloneNode(true);
+            confirmBtn.parentNode.replaceChild(newConfirmBtn, confirmBtn);
+            
+            const closeButtons = document.querySelectorAll('.modal-close');
+            closeButtons.forEach(btn => {
+                const newBtn = btn.cloneNode(true);
+                btn.parentNode.replaceChild(newBtn, btn);
+            });
+            
+            // Add event listeners to close buttons
+            document.querySelectorAll('.modal-close').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    modal.style.display = 'none';
+                });
+            });
+            
+            // Set up confirm button with new event listener
+            document.getElementById('confirm-cancel').addEventListener('click', async () => {
+                try {
+                    // Disable button and show loading state
+                    const confirmBtn = document.getElementById('confirm-cancel');
+                    confirmBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+                    confirmBtn.disabled = true;
+                    document.querySelectorAll('.modal-close').forEach(btn => btn.disabled = true);
+                    
+                    const result = await cancelPromotion(promo.id);
+                    
+                    if (result.success) {
+                        // Show success message in modal
+                        document.querySelector('.modal-body').innerHTML = `
+                            <div class="success-message">
+                                <i class="fas fa-check-circle"></i>
+                                <p>Promotion cancelled successfully!</p>
+                            </div>
+                        `;
+                        
+                        // Change footer buttons
+                        document.querySelector('.modal-footer').innerHTML = `
+                            <button class="btn btn-primary modal-close">Close</button>
+                        `;
+                        
+                        // Add event listener to new close button
+                        document.querySelectorAll('.modal-close').forEach(btn => {
+                            btn.disabled = false;
+                            btn.addEventListener('click', () => {
+                                modal.style.display = 'none';
+                            });
+                        });
+                        
+                        // Auto-close after 1.5 seconds
+                        setTimeout(() => {
+                            modal.style.display = 'none';
+                            loadPromotions(); // Refresh the promotions list
+                        }, 1500);
+                    } else {
+                        throw new Error(result.error || 'Unknown error');
+                    }
+                } catch (error) {
+                    console.error('Error cancelling promotion:', error);
+                    
+                    // Show error in modal
+                    document.querySelector('.modal-body').innerHTML += `
+                        <div class="error-message">
+                            <i class="fas fa-exclamation-circle"></i>
+                            <p>Error: ${error.message || 'Failed to cancel promotion'}</p>
+                        </div>
+                    `;
+                    
+                    // Reset button state
+                    document.getElementById('confirm-cancel').innerHTML = 'Try Again';
+                    document.getElementById('confirm-cancel').disabled = false;
+                    document.querySelectorAll('.modal-close').forEach(btn => btn.disabled = false);
+                }
+            });
+            
+            // Now show the modal
+            setTimeout(() => {
+                modal.style.display = 'flex';
+            }, 100);
+        }
+        
+        function formatDate(timestamp) {
+            if (!timestamp) return 'N/A';
+            // Convert Firebase timestamp to date
+            const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
+            return date.toLocaleDateString('en-US', { 
+                year: 'numeric', 
+                month: 'short', 
+                day: 'numeric' 
+            });
+        }
+
+        function updatePagination() {
+            const totalItems = allPromotions.length;
+            const totalPages = Math.ceil(totalItems / itemsPerPage);
+            
+            document.getElementById('page-info').textContent = `Page ${currentPage} of ${totalPages}`;
+            document.getElementById('prev-page').disabled = currentPage <= 1;
+            document.getElementById('next-page').disabled = currentPage >= totalPages;
+        }
+        
+        function applyFilters() {
+            // Get all filter values
+            const searchTerm = document.getElementById('search-promotions').value.toLowerCase();
+            const typeFilter = document.getElementById('type-filter').value;
+            const statusFilter = document.getElementById('status-filter').value;
+            
+            // Apply filters
+            const filtered = allPromotions.filter(promo => {
+                // Skip invalid promotions
+                if (!promo || !promo.promotion) {
+                    return false;
+                }
+                
+                // Find the seller for this promotion
+                const seller = allUsers.find(u => u.id === promo.userId) || {};
+                
+                // Calculate days remaining for status filtering
+                let expiresIn = 0;
+                try {
+                    const now = new Date();
+                    const expiresAt = promo.promotion.expiresAt instanceof Date ? 
+                        promo.promotion.expiresAt : new Date(promo.promotion.expiresAt);
+                    
+                    expiresIn = Math.max(0, Math.ceil((expiresAt - now) / (1000 * 60 * 60 * 24)));
+                } catch (error) {
+                    console.error('Error calculating expiration for filtering:', error);
+                }
+                
+                // Check search term match
+                const searchMatch = !searchTerm || 
+                    promo.title?.toLowerCase().includes(searchTerm) ||
+                    (promo.description && promo.description.toLowerCase().includes(searchTerm)) ||
+                    (seller.name && seller.name.toLowerCase().includes(searchTerm));
+                
+                // Check type match
+                const typeMatch = typeFilter === 'all' || promo.promotion?.type === typeFilter;
+                
+                // Check status match
+                let statusMatch = true;
+                if (statusFilter === 'expiring') {
+                    statusMatch = expiresIn <= 3 && expiresIn > 0; // 3 days or less remaining
+                } else if (statusFilter === 'active') {
+                    statusMatch = expiresIn > 0; // Still active
+                }
+                
+                return searchMatch && typeMatch && statusMatch;
+            });
+            
+            // Update UI with filter results
+            const originalPromotions = allPromotions;
+            allPromotions = filtered;
+            
+            // Update filter badge on stats cards
+            updateFilterBadges(filtered.length, originalPromotions.length);
+            
+            // Reset to first page
+            currentPage = 1;
+            
+            // Render filtered promotions
+            renderPromotions();
+            
+            // Restore original promotions array
+            allPromotions = originalPromotions;
+        }
+        
+        function updateFilterBadges(filteredCount, totalCount) {
+            // Remove any existing filter badges
+            document.querySelectorAll('.filter-badge').forEach(badge => badge.remove());
+            
+            // Check if we're actually filtering
+            const isFiltering = filteredCount !== totalCount;
+            
+            if (isFiltering) {
+                // Add filter badge to the main count
+                const totalCountElement = document.getElementById('active-promo-count');
+                totalCountElement.textContent = filteredCount;
+                const badge = document.createElement('span');
+                badge.className = 'filter-badge';
+                badge.textContent = `${filteredCount} of ${totalCount}`;
+                totalCountElement.appendChild(badge);
+                
+                // Add a filter badge to the table header
+                const tableHeader = document.querySelector('.table-header h3');
+                const headerBadge = document.createElement('span');
+                headerBadge.className = 'filter-badge';
+                headerBadge.textContent = `Filtered: ${filteredCount} of ${totalCount}`;
+                tableHeader.appendChild(headerBadge);
+            } else {
+                // Just update the count without a badge
+                document.getElementById('active-promo-count').textContent = totalCount;
+            }
+        }
+        
+        // Legacy function for backward compatibility
+        function filterPromotions(searchTerm) {
+            document.getElementById('search-promotions').value = searchTerm;
+            applyFilters();
+        }
+        
+        function updatePromotionStats(promotions) {
+            const daily = promotions.filter(p => p.promotion.type === 'daily').length;
+            const weekly = promotions.filter(p => p.promotion.type === 'weekly').length;
+            const monthly = promotions.filter(p => p.promotion.type === 'monthly').length;
+            
+            document.getElementById('active-promo-count').textContent = promotions.length;
+            document.getElementById('daily-promo-count').textContent = daily;
+            document.getElementById('weekly-promo-count').textContent = weekly;
+            document.getElementById('monthly-promo-count').textContent = monthly;
+        }
+        
+        function initPromotionChart(promotions) {
+            const ctx = document.getElementById('promotion-chart').getContext('2d');
+            
+            // Group by type and count
+            const daily = promotions.filter(p => p.promotion.type === 'daily').length;
+            const weekly = promotions.filter(p => p.promotion.type === 'weekly').length;
+            const monthly = promotions.filter(p => p.promotion.type === 'monthly').length;
+            
+            // Destroy previous chart if exists
+            if (promotionChart) {
+                promotionChart.destroy();
+            }
+            
+            promotionChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Daily Promotions', 'Weekly Promotions', 'Monthly Promotions'],
+                    datasets: [{
+                        data: [daily, weekly, monthly],
+                        backgroundColor: [
+                            '#4CAF50',
+                            '#2196F3',
+                            '#FFC107'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.raw || 0;
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = Math.round((value / total) * 100);
+                                    return `${label}: ${value} (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        function updatePagination() {
+            const totalPages = Math.ceil(allPromotions.length / itemsPerPage);
+            document.getElementById('page-info').textContent = `Page ${currentPage} of ${totalPages}`;
+            
+            document.getElementById('prev-page').disabled = currentPage <= 1;
+            document.getElementById('next-page').disabled = currentPage >= totalPages;
+        }
+        
+        function formatDate(date) {
+            if (!(date instanceof Date)) {
+                date = date.toDate();
+            }
+            return date.toLocaleDateString('en-US', { 
+                year: 'numeric', 
+                month: 'short', 
+                day: 'numeric' 
+            });
+        }
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+

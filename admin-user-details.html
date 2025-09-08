@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Details - Zaolink Admin</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4e73df;
+            --light-bg: #f8f9fc;
+            --text-muted: #6c757d;
+        }
+        
+        body {
+            background-color: var(--light-bg);
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            color: #333;
+        }
+        
+        .sidebar {
+            min-height: 100vh;
+            background: linear-gradient(180deg, var(--primary-color) 10%, #224abe 100%);
+            color: white;
+            padding: 0;
+            position: fixed;
+            width: 250px;
+        }
+        
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            padding: 0.75rem 1.5rem;
+            margin: 0.25rem 1rem;
+            border-radius: 0.35rem;
+            transition: all 0.3s;
+        }
+        
+        .sidebar .nav-link:hover, 
+        .sidebar .nav-link.active {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+        
+        .sidebar .nav-link i {
+            width: 20px;
+            text-align: center;
+            margin-right: 0.5rem;
+        }
+        
+        .main-content {
+            margin-left: 250px;
+            padding: 1.5rem;
+            min-height: 100vh;
+        }
+        
+        .user-avatar {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 3px solid #fff;
+            box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+        }
+        
+        .card {
+            border: none;
+            border-radius: 0.5rem;
+            box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.08);
+            margin-bottom: 1.5rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Button group styles */
+        .btn-group-sm > .btn {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+            line-height: 1.5;
+            border-radius: 0.2rem;
+        }
+        
+        /* Ensure buttons in the table are properly aligned */
+        .table td .btn-group {
+            white-space: nowrap;
+            display: flex;
+        }
+        
+        /* Add some spacing between buttons */
+        .btn-group .btn:not(:first-child) {
+            margin-left: 0.25rem;
+        }
+        
+        /* Make sure buttons don't wrap in the table */
+        .table td {
+            vertical-align: middle;
+        }
+        
+        /* Responsive table for mobile */
+        @media (max-width: 768px) {
+            .table-responsive {
+                display: block;
+                width: 100%;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+            
+            .btn-group {
+                flex-wrap: nowrap;
+            }
+        }
+        
+        /* Loading spinner for buttons */
+        .btn .spinner-border {
+            margin-right: 0.375rem;
+            vertical-align: text-top;
+        }
+        
+        .nav-tabs {
+            border-bottom: 1px solid #e3e6f0;
+        }
+        
+        .nav-tabs .nav-link {
+            color: var(--text-muted);
+            border: none;
+            padding: 1rem 1.5rem;
+            font-weight: 600;
+            margin-right: 0.5rem;
+        }
+        
+        .nav-tabs .nav-link.active {
+            color: var(--primary-color);
+            border-bottom: 3px solid var(--primary-color);
+            background: transparent;
+        }
+        
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            color: var(--text-muted);
+            text-decoration: none;
+            margin-bottom: 1.5rem;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+        
+        .back-link:hover {
+            color: var(--primary-color);
+        }
+        
+        .post-img {
+            height: 150px;
+            object-fit: cover;
+            border-radius: 0.5rem 0.5rem 0 0;
+        }
+        
+        .promo-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 0.75rem;
+        }
+        
+        .loading-spinner {
+            width: 3rem;
+            height: 3rem;
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                position: relative;
+                min-height: auto;
+            }
+            .main-content {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2 d-md-block sidebar collapse">
+                <div class="position-sticky pt-3">
+                    <div class="text-center mb-4">
+                        <h4 class="text-white">Zaolink Admin</h4>
+                    </div>
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link" href="admin-dashboard.html">
+                                <i class="fas fa-fw fa-tachometer-alt"></i> Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link active" href="admin-promotion-management.html">
+                                <i class="fas fa-fw fa-bullhorn"></i> Promotions
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#">
+                                <i class="fas fa-fw fa-users"></i> Users
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#">
+                                <i class="fas fa-fw fa-box"></i> Products
+                            </a>
+                        </li>
+                        <li class="nav-item mt-4">
+                            <a class="nav-link text-white-50" href="#" id="logout-btn">
+                                <i class="fas fa-fw fa-sign-out-alt"></i> Logout
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <main class="main-content col-md-9 ms-sm-auto col-lg-10 px-md-4">
+                <!-- Back Button -->
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                    <a href="admin-promotion-management.html" class="back-link">
+                        <i class="fas fa-arrow-left me-2"></i> Back to Promotions
+                    </a>
+                </div>
+
+                <!-- User Profile Section -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="row align-items-center">
+                                    <div class="col-auto">
+                                        <img id="user-avatar" src="https://via.placeholder.com/100" alt="User Avatar" class="user-avatar">
+                                    </div>
+                                    <div class="col">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div>
+                                                <h2 id="user-display-name" class="mb-1">Loading...</h2>
+                                                <p class="text-muted mb-2" id="user-email">user@example.com</p>
+                                                <div class="d-flex flex-wrap gap-3 mb-2">
+                                                    <span class="text-muted"><i class="fas fa-phone me-1"></i> <span id="user-phone">+1234567890</span></span>
+                                                    <span class="text-muted"><i class="fas fa-calendar-alt me-1"></i> Joined: <span id="user-join-date">Jan 1, 2023</span></span>
+                                                    <span class="text-muted"><i class="fas fa-id-card me-1"></i> ID: <span id="user-id">user123</span></span>
+                                                </div>
+                                            </div>
+                                            <div class="btn-group">
+                                                <button class="btn btn-outline-primary" id="message-user-btn">
+                                                    <i class="fas fa-envelope me-1"></i> Message
+                                                </button>
+                                                <button class="btn btn-outline-secondary" id="edit-user-btn">
+                                                    <i class="fas fa-edit me-1"></i> Edit
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabs Navigation -->
+                <ul class="nav nav-tabs mb-4" id="userTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="products-tab" data-bs-toggle="tab" data-bs-target="#products" type="button" role="tab">
+                            <i class="fas fa-box me-1"></i> Products
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="promotions-tab" data-bs-toggle="tab" data-bs-target="#promotions" type="button" role="tab">
+                            <i class="fas fa-bullhorn me-1"></i> Promotions
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="activity-tab" data-bs-toggle="tab" data-bs-target="#activity" type="button" role="tab">
+                            <i class="fas fa-history me-1"></i> Activity
+                        </button>
+                    </li>
+                </ul>
+
+                <!-- Tab Content -->
+                <div class="tab-content" id="userTabsContent">
+                    <!-- Products Tab -->
+                    <div class="tab-pane fade show active" id="products" role="tabpanel">
+                        <div class="row" id="user-products-container">
+                            <!-- Products will be loaded here -->
+                            <div class="col-12 text-center py-5">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                                <p class="mt-2">Loading products...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Promotions Tab -->
+                    <div class="tab-pane fade" id="promotions" role="tabpanel">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Product</th>
+                                        <th>Type</th>
+                                        <th>Start Date</th>
+                                        <th>End Date</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="promotions-list">
+                                    <tr>
+                                        <td colspan="6" class="text-center py-4">
+                                            <div class="spinner-border spinner-border-sm" role="status">
+                                                <span class="visually-hidden">Loading...</span>
+                                            </div>
+                                            <span class="ms-2">Loading promotions...</span>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Activity Tab -->
+                    <div class="tab-pane fade" id="activity" role="tabpanel">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">User Activity</h5>
+                                <div id="activity-timeline">
+                                    <div class="d-flex justify-content-center py-5">
+                                        <div class="spinner-border" role="status">
+                                            <span class="visually-hidden">Loading...</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Promotion Modal -->
+    <div class="modal fade" id="promotionModal" tabindex="-1" aria-labelledby="promotionModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="promotionModalLabel">Promote Product</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="promotionForm">
+                        <input type="hidden" id="productId">
+                        
+                        <div class="mb-3">
+                            <label for="promotionType" class="form-label">Promotion Type</label>
+                            <select class="form-select" id="promotionType" required>
+                                <option value="">Select promotion type</option>
+                                <option value="featured">Featured (Homepage)</option>
+                                <option value="spotlight">Spotlight (Category Top)</option>
+                                <option value="banner">Banner (Header)</option>
+                                <option value="email">Email Campaign</option>
+                            </select>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="startDate" class="form-label">Start Date</label>
+                                <input type="datetime-local" class="form-control" id="startDate" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="endDate" class="form-label">End Date</label>
+                                <input type="datetime-local" class="form-control" id="endDate" required>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="promotionMessage" class="form-label">Promotion Message (Optional)</label>
+                            <textarea class="form-control" id="promotionMessage" rows="3" placeholder="Special offer! Limited time only!"></textarea>
+                        </div>
+                        
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" id="notifyUser" checked>
+                            <label class="form-check-label" for="notifyUser">Notify user about this promotion</label>
+                        </div>
+                        
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <span id="promotionPrice">This promotion will cost $0.00</span>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="confirmPromotion">
+                        <span class="spinner-border spinner-border-sm d-none" id="promotionSpinner" role="status" aria-hidden="true"></span>
+                        <span>Confirm Promotion</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Promotion Modal -->
+    <div class="modal fade" id="viewPromotionModal" tabindex="-1" aria-labelledby="viewPromotionModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="viewPromotionModalLabel">Promotion Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row mb-4">
+                        <div class="col-md-4 text-center">
+                            <img id="promoProductImage" src="https://via.placeholder.com/300x200?text=No+Image" alt="Product" class="img-fluid rounded mb-3">
+                            <h5 id="promoProductTitle" class="mb-1">Product Title</h5>
+                            <p class="text-muted" id="promoProductCategory">Category</p>
+                        </div>
+                        <div class="col-md-8">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <div class="card h-100">
+                                        <div class="card-body">
+                                            <h6 class="card-subtitle mb-2 text-muted">Promotion Type</h6>
+                                            <p class="card-text h5" id="promoType">-</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card h-100">
+                                        <div class="card-body">
+                                            <h6 class="card-subtitle mb-2 text-muted">Status</h6>
+                                            <p class="card-text"><span class="badge" id="promoStatus">-</span></p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card h-100">
+                                        <div class="card-body">
+                                            <h6 class="card-subtitle mb-2 text-muted">Start Date</h6>
+                                            <p class="card-text" id="promoStartDate">-</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card h-100">
+                                        <div class="card-body">
+                                            <h6 class="card-subtitle mb-2 text-muted">End Date</h6>
+                                            <p class="card-text" id="promoEndDate">-</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h6 class="card-subtitle mb-2 text-muted">Promotion Message</h6>
+                                            <p class="card-text" id="promoMessage">No message provided.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h6 class="mb-0">Promotion Performance</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row text-center">
+                                <div class="col-md-3 mb-3 mb-md-0">
+                                    <div class="h3 mb-1" id="promoViews">0</div>
+                                    <div class="text-muted">Views</div>
+                                </div>
+                                <div class="col-md-3 mb-3 mb-md-0">
+                                    <div class="h3 mb-1" id="promoClicks">0</div>
+                                    <div class="text-muted">Clicks</div>
+                                </div>
+                                <div class="col-md-3 mb-3 mb-md-0">
+                                    <div class="h3 mb-1" id="promoLeads">0</div>
+                                    <div class="text-muted">Leads</div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="h3 mb-1" id="promoCTR">0%</div>
+                                    <div class="text-muted">CTR</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" id="extendThisPromotion">
+                        <i class="fas fa-calendar-plus me-1"></i> Extend Promotion
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Extend Promotion Modal -->
+    <div class="modal fade" id="extendPromotionModal" tabindex="-1" aria-labelledby="extendPromotionModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="extendPromotionModalLabel">Extend Promotion</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="extendPromotionForm">
+                        <input type="hidden" id="extendPromotionId">
+                        
+                        <div class="mb-3">
+                            <label for="extendEndDate" class="form-label">New End Date</label>
+                            <input type="datetime-local" class="form-control" id="extendEndDate" required>
+                        </div>
+                        
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" id="notifyUserExtend" checked>
+                            <label class="form-check-label" for="notifyUserExtend">Notify user about this extension</label>
+                        </div>
+                        
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <span id="extensionPrice">This extension will cost $0.00</span>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="confirmExtension">
+                        <span class="spinner-border spinner-border-sm d-none" id="extensionSpinner" role="status" aria-hidden="true"></span>
+                        <span>Confirm Extension</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-auth-compat.js"></script>
+    
+    <script>
+        // Initialize Firebase (make sure to replace with your config)
+        const firebaseConfig = {
+            // Your Firebase config here
+            apiKey: "YOUR_API_KEY",
+            authDomain: "YOUR_AUTH_DOMAIN",
+            projectId: "YOUR_PROJECT_ID",
+            storageBucket: "YOUR_STORAGE_BUCKET",
+            messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+            appId: "YOUR_APP_ID"
+        };
+
+        // Initialize Firebase
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+
+        const db = firebase.firestore();
+        const auth = firebase.auth();
+
+        // Get user ID from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const userId = urlParams.get('id');
+
+        // DOM Elements
+        const userDisplayName = document.getElementById('user-display-name');
+        const userEmail = document.getElementById('user-email');
+        const userPhone = document.getElementById('user-phone');
+        const userJoinDate = document.getElementById('user-join-date');
+        const userIdElement = document.getElementById('user-id');
+        const userAvatar = document.getElementById('user-avatar');
+        const userProductsContainer = document.getElementById('user-products-container');
+        const promotionsList = document.getElementById('promotions-list');
+        const activityTimeline = document.getElementById('activity-timeline');
+
+        // Format date
+        function formatDate(timestamp) {
+            if (!timestamp) return 'N/A';
+            const date = timestamp.toDate();
+            return date.toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric'
+            });
+        }
+
+        // Load user data
+        async function loadUserData() {
+            try {
+                // Show loading state for user data
+                const userInfoSection = document.getElementById('user-info');
+                if (userInfoSection) {
+                    userInfoSection.innerHTML = `
+                        <div class="text-center py-4">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <p class="mt-2">Loading user information...</p>
+                        </div>`;
+                }
+
+                // Fetch user document
+                const userDoc = await db.collection('users').doc(userId).get();
+                if (!userDoc.exists) {
+                    throw new Error('User not found');
+                }
+                
+                const userData = userDoc.data();
+                
+                // Update UI with user data
+                document.title = `${userData.displayName || 'User'} - Zaolink Admin`;
+                
+                if (userDisplayName) userDisplayName.textContent = userData.displayName || 'N/A';
+                if (userEmail) userEmail.textContent = userData.email || 'N/A';
+                if (userPhone) userPhone.textContent = userData.phoneNumber || 'N/A';
+                if (userJoinDate) userJoinDate.textContent = formatDate(userData.createdAt) || 'N/A';
+                if (userIdElement) userIdElement.textContent = userId;
+                
+                // Set user avatar if available
+                if (userAvatar) {
+                    userAvatar.src = userData.photoURL || 'https://via.placeholder.com/150';
+                    userAvatar.alt = userData.displayName || 'User';
+                    userAvatar.onerror = () => {
+                        userAvatar.src = 'https://via.placeholder.com/150';
+                    };
+                }
+                
+                // Update user info section
+                if (userInfoSection) {
+                    userInfoSection.innerHTML = `
+                        <div class="row align-items-center">
+                            <div class="col-md-2 text-center">
+                                <img id="user-avatar" src="${userData.photoURL || 'https://via.placeholder.com/150'}" 
+                                     alt="${userData.displayName || 'User'}" 
+                                     class="img-fluid rounded-circle mb-3" 
+                                     style="width: 120px; height: 120px; object-fit: cover;">
+                            </div>
+                            <div class="col-md-10">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <h4 class="mb-1">${userData.displayName || 'N/A'}</h4>
+                                        <p class="text-muted mb-1"><i class="fas fa-envelope me-2"></i>${userData.email || 'N/A'}</p>
+                                        <p class="text-muted mb-1"><i class="fas fa-phone me-2"></i>${userData.phoneNumber || 'N/A'}</p>
+                                        <p class="text-muted mb-0"><small><i class="fas fa-calendar-alt me-2"></i>Member since ${formatDate(userData.createdAt) || 'N/A'}</small></p>
+                                    </div>
+                                    <div class="text-end">
+                                        <span class="badge bg-primary">User ID: ${userId}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>`;
+                }
+                
+                return userData;
+                
+            } catch (error) {
+                console.error('Error loading user data:', error);
+                throw error; // Re-throw to be caught by the caller
+            }
+        }
+
+
+        // Load user's products
+        async function loadUserProducts() {
+            try {
+                const productsQuery = db.collection('products')
+                    .where('userId', '==', userId)
+                    .orderBy('createdAt', 'desc')
+                    .limit(12);
+                
+                const querySnapshot = await productsQuery.get();
+                
+                if (querySnapshot.empty) {
+                    userProductsContainer.innerHTML = `
+                        <div class="col-12 text-center py-5">
+                            <i class="fas fa-box-open fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No products found for this user</p>
+                        </div>`;
+                    return;
+                }
+                
+                let productsHTML = '';
+                
+                querySnapshot.forEach(doc => {
+                    const product = { id: doc.id, ...doc.data() };
+                    const productImage = product.images?.[0] || 'https://via.placeholder.com/300x200?text=No+Image';
+                    
+                    productsHTML += `
+                        <div class="col-md-4 col-lg-3 mb-4">
+                            <div class="card h-100 post-card">
+                                <img src="${productImage}" class="card-img-top post-img" alt="${product.title}">
+                                ${product.isPromoted ? '<span class="badge bg-success promo-badge">Promoted</span>' : ''}
+                                <div class="card-body">
+                                    <h6 class="card-title text-truncate">${product.title || 'Untitled'}</h6>
+                                    <p class="card-text text-muted small mb-2">
+                                        ${product.description ? `${product.description.substring(0, 60)}${product.description.length > 60 ? '...' : ''}` : 'No description'}
+                                    </p>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="badge bg-primary">${product.category || 'Uncategorized'}</span>
+                                        <span class="text-muted small">${formatDate(product.createdAt)}</span>
+                                    </div>
+                                </div>
+                                <div class="card-footer bg-transparent border-top-0">
+                                    <button class="btn btn-sm btn-outline-primary w-100 promote-btn" data-product-id="${product.id}">
+                                        <i class="fas fa-bullhorn me-1"></i> ${product.isPromoted ? 'Manage' : 'Promote'}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>`;
+                });
+                
+                userProductsContainer.innerHTML = productsHTML;
+                
+                // Add event listeners to promote buttons
+                document.querySelectorAll('.promote-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const productId = e.currentTarget.dataset.productId;
+                        promoteProduct(productId);
+                    });
+                });
+                
+            } catch (error) {
+                console.error('Error loading products:', error);
+                userProductsContainer.innerHTML = `
+                    <div class="col-12 text-center py-5">
+                        <i class="fas fa-exclamation-triangle text-danger mb-3"></i>
+                        <p class="text-danger">Failed to load products</p>
+                    </div>`;
+            }
+        }
+
+
+        // Load user's promotions
+        async function loadUserPromotions() {
+            try {
+                const promotionsQuery = db.collection('promotions')
+                    .where('userId', '==', userId)
+                    .orderBy('createdAt', 'desc');
+                
+                const querySnapshot = await promotionsQuery.get();
+                
+                if (querySnapshot.empty) {
+                    promotionsList.innerHTML = `
+                        <tr>
+                            <td colspan="7" class="text-center py-4">
+                                <i class="fas fa-tag fa-2x text-muted mb-2"></i>
+                                <p class="mb-0">No promotions found for this user</p>
+                            </td>
+                        </tr>`;
+                    return;
+                }
+                
+                const promotions = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                
+                renderUserPromotions(promotions);
+                
+            } catch (error) {
+                console.error('Error loading promotions:', error);
+                promotionsList.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-danger">
+                            <i class="fas fa-exclamation-triangle"></i> Failed to load promotions
+                        </td>
+                    </tr>`;
+            }
+        }
+
+        // Helper function to get promotion status
+        function getPromotionStatus(promotion) {
+            const now = new Date();
+            const startDate = promotion.startDate?.toDate();
+            const endDate = promotion.endDate?.toDate();
+            
+            if (!startDate || !endDate) return { text: 'Unknown', class: 'secondary' };
+            
+            if (now < startDate) {
+                return { text: 'Scheduled', class: 'info' };
+            } else if (now >= startDate && now <= endDate) {
+                return { text: 'Active', class: 'success' };
+            } else {
+                return { text: 'Expired', class: 'secondary' };
+            }
+        }
+
+        // Promote a product
+        async function promoteProduct(productId) {
+            try {
+                // Set the product ID in the form
+                document.getElementById('productId').value = productId;
+                
+                // Set default dates (now and 7 days from now)
+                const now = new Date();
+                const weekFromNow = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+                
+                // Format dates for datetime-local input
+                const formatForInput = (date) => {
+                    return date.toISOString().slice(0, 16);
+                };
+                
+                document.getElementById('startDate').value = formatForInput(now);
+                document.getElementById('endDate').value = formatForInput(weekFromNow);
+                
+                // Reset form
+                document.getElementById('promotionForm').reset();
+                
+                // Show the modal
+                const modal = new bootstrap.Modal(document.getElementById('promotionModal'));
+                modal.show();
+                
+            } catch (error) {
+                console.error('Error promoting product:', error);
+                alert('Failed to prepare promotion: ' + error.message);
+            }
+        }
+
+        // Extend a promotion
+        async function extendPromotion(promotionId) {
+            try {
+                // Get promotion details
+                const promotionDoc = await db.collection('promotions').doc(promotionId).get();
+                if (!promotionDoc.exists) {
+                    throw new Error('Promotion not found');
+                }
+                
+                const promotion = promotionDoc.data();
+                
+                // Set the promotion ID in the form
+                document.getElementById('extendPromotionId').value = promotionId;
+                
+                // Set default extension date (current end date + 7 days)
+                const currentEndDate = promotion.endDate.toDate();
+                const weekAfterEnd = new Date(currentEndDate.getTime() + 7 * 24 * 60 * 60 * 1000);
+                
+                // Format date for datetime-local input
+                const formatForInput = (date) => {
+                    return date.toISOString().slice(0, 16);
+                };
+                
+                // Set min date to current end date
+                document.getElementById('extendEndDate').min = formatForInput(currentEndDate);
+                document.getElementById('extendEndDate').value = formatForInput(weekAfterEnd);
+                
+                // Update price
+                updateExtensionPrice();
+                
+                // Show the modal
+                const modal = new bootstrap.Modal(document.getElementById('extendPromotionModal'));
+                modal.show();
+                
+            } catch (error) {
+                console.error('Error extending promotion:', error);
+                alert('Failed to prepare extension: ' + error.message);
+            }
+        }
+        
+        // Helper function to format date
+        function formatDate(date) {
+            if (!date) return 'N/A';
+            const d = date.toDate ? date.toDate() : new Date(date);
+            return d.toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+        
+        // Helper function to get promotion status
+        function getPromotionStatus(promotion) {
+            const now = new Date();
+            const start = promotion.startDate?.toDate ? promotion.startDate.toDate() : new Date(promotion.startDate);
+            const end = promotion.endDate?.toDate ? promotion.endDate.toDate() : new Date(promotion.endDate);
+            
+            if (promotion.status === 'cancelled') {
+                return { text: 'Cancelled', class: 'secondary' };
+            }
+            
+            if (now < start) {
+                return { text: 'Scheduled', class: 'info' };
+            } else if (now >= start && now <= end) {
+                return { text: 'Active', class: 'success' };
+            } else {
+                return { text: 'Expired', class: 'dark' };
+            }
+        }
+        
+        // Render user's promotions in the promotions tab
+        function renderUserPromotions(promotions) {
+            const promotionsTable = document.getElementById('promotionsTableBody');
+            if (!promotionsTable) return;
+            
+            if (!promotions || promotions.length === 0) {
+                promotionsTable.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="text-center py-4">
+                            <i class="fas fa-tag fa-2x text-muted mb-2"></i>
+                            <p class="mb-0">No promotions found for this user</p>
+                        </td>
+                    </tr>`;
+                return;
+            }
+            
+            promotionsTable.innerHTML = promotions.map(promotion => {
+                const status = getPromotionStatus(promotion);
+                const startDate = promotion.startDate?.toDate ? promotion.startDate.toDate() : new Date(promotion.startDate);
+                const endDate = promotion.endDate?.toDate ? promotion.endDate.toDate() : new Date(promotion.endDate);
+                
+                return `
+                    <tr>
+                        <td>${promotion.productTitle || 'N/A'}</td>
+                        <td>${promotion.type ? promotion.type.charAt(0).toUpperCase() + promotion.type.slice(1) : 'N/A'}</td>
+                        <td>${formatDate(startDate)}</td>
+                        <td>${formatDate(endDate)}</td>
+                        <td><span class="badge bg-${status.class}">${status.text}</span></td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <button class="btn btn-outline-primary view-promotion" data-id="${promotion.id}" title="View Details">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn btn-outline-success" onclick="extendPromotion('${promotion.id}')" ${status.text === 'Expired' ? '' : 'disabled'} title="Extend Promotion">
+                                    <i class="fas fa-calendar-plus"></i>
+                                </button>
+                                <button class="btn btn-outline-danger" onclick="cancelPromotion('${promotion.id}')" ${status.text === 'Active' ? '' : 'disabled'} title="Cancel Promotion">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>`;
+            }).join('');
+            
+            // Add event listeners to view buttons
+            document.querySelectorAll('.view-promotion').forEach(btn => {
+                btn.addEventListener('click', async (e) => {
+                    e.preventDefault();
+                    const promotionId = btn.dataset.id;
+                    if (promotionId) {
+                        await viewPromotion(promotionId);
+                    }
+                });
+            });
+        }
+        
+        // Cancel a promotion
+        async function cancelPromotion(promotionId) {
+            if (!confirm('Are you sure you want to cancel this promotion? This action cannot be undone.')) {
+                return;
+            }
+            
+            const confirmBtn = document.querySelector(`button[onclick*="cancelPromotion('${promotionId}')"]`);
+            const originalBtnHTML = confirmBtn?.innerHTML || '';
+            
+            try {
+                // Show loading state
+                if (confirmBtn) {
+                    confirmBtn.disabled = true;
+                    confirmBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Cancelling...';
+                }
+                
+                // Get promotion details first to update related product
+                const promotionDoc = await db.collection('promotions').doc(promotionId).get();
+                if (!promotionDoc.exists) {
+                    throw new Error('Promotion not found');
+                }
+                
+                const promotion = promotionDoc.data();
+                
+                // Start a batch to update both promotion and product
+                const batch = db.batch();
+                
+                // Update promotion status to cancelled
+                const promotionRef = db.collection('promotions').doc(promotionId);
+                batch.update(promotionRef, {
+                    status: 'cancelled',
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                
+                // Update product's promotion status if it's the current promotion
+                if (promotion.productId) {
+                    const productRef = db.collection('products').doc(promotion.productId);
+                    batch.update(productRef, {
+                        isPromoted: false,
+                        promotionEndDate: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                }
+                
+                // Commit the batch
+                await batch.commit();
+                
+                // Create a notification for the user
+                if (promotion.userId) {
+                    await db.collection('notifications').add({
+                        userId: promotion.userId,
+                        type: 'promotion_cancelled',
+                        title: 'Promotion Cancelled',
+                        message: `Your promotion for "${promotion.productTitle || 'your product'}" has been cancelled.`,
+                        read: false,
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                        metadata: {
+                            productId: promotion.productId,
+                            promotionId: promotionId
+                        }
+                    });
+                }
+                
+                // Refresh the promotions list
+                await loadUserPromotions();
+                
+                // Show success message
+                showAlert('Promotion has been cancelled successfully.', 'success');
+                
+            } catch (error) {
+                console.error('Error cancelling promotion:', error);
+                showAlert('Failed to cancel promotion: ' + error.message, 'danger');
+            } finally {
+                // Reset button state
+                if (confirmBtn) {
+                    confirmBtn.disabled = false;
+                    confirmBtn.innerHTML = originalBtnHTML;
+                }
+            }
+        }
+        
+        // Show alert message
+        function showAlert(message, type = 'info') {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+            alertDiv.role = 'alert';
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            `;
+            
+            // Add to the top of the main content
+            const mainContent = document.querySelector('main');
+            if (mainContent) {
+                mainContent.insertBefore(alertDiv, mainContent.firstChild);
+                
+                // Auto-dismiss after 5 seconds
+                setTimeout(() => {
+                    const alert = bootstrap.Alert.getOrCreateInstance(alertDiv);
+                    if (alert) {
+                        alert.close();
+                    }
+                }, 5000);
+            } else {
+                // Fallback to alert if we can't find the main content
+                alert(message);
+            }
+        }
+        
+        // View promotion details
+        async function viewPromotion(promotionId) {
+            try {
+                // Show loading state
+                const modalElement = document.getElementById('viewPromotionModal');
+                const modalBody = modalElement.querySelector('.modal-body');
+                const originalContent = modalBody.innerHTML;
+                modalBody.innerHTML = `
+                    <div class="text-center py-5">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="mt-3">Loading promotion details...</p>
+                    </div>`;
+                
+                // Show the modal immediately with loading state
+                const modal = new bootstrap.Modal(modalElement);
+                modal.show();
+                
+                // Get promotion details
+                const promotionDoc = await db.collection('promotions').doc(promotionId).get();
+                if (!promotionDoc.exists) {
+                    throw new Error('Promotion not found');
+                }
+                
+                const promotion = { id: promotionDoc.id, ...promotionDoc.data() };
+                
+                // Get product details
+                let product = { title: 'Unknown Product', category: 'N/A', images: [] };
+                if (promotion.productId) {
+                    try {
+                        const productDoc = await db.collection('products').doc(promotion.productId).get();
+                        if (productDoc.exists) {
+                            product = { ...product, ...productDoc.data() };
+                        }
+                    } catch (error) {
+                        console.error('Error loading product:', error);
+                    }
+                }
+                
+                // Format promotion type
+                const promotionTypes = {
+                    'featured': 'Featured (Homepage)',
+                    'spotlight': 'Spotlight (Category Top)',
+                    'banner': 'Banner (Header)',
+                    'email': 'Email Campaign'
+                };
+                
+                // Get status with badge class
+                const status = getPromotionStatus(promotion);
+                
+                // Update modal content
+                modalElement.querySelector('#promoProductTitle').textContent = product.title || 'Unknown Product';
+                modalElement.querySelector('#promoProductCategory').textContent = product.category || 'N/A';
+                modalElement.querySelector('#promoProductImage').src = product.images?.[0] || 'https://via.placeholder.com/300x200?text=No+Image';
+                modalElement.querySelector('#promoType').textContent = promotionTypes[promotion.type] || promotion.type || 'Standard';
+                
+                // Set status badge
+                const statusBadge = modalElement.querySelector('#promoStatus');
+                statusBadge.textContent = status.text;
+                statusBadge.className = 'badge bg-' + status.class;
+                
+                // Set dates
+                modalElement.querySelector('#promoStartDate').textContent = formatDate(promotion.startDate);
+                modalElement.querySelector('#promoEndDate').textContent = formatDate(promotion.endDate);
+                modalElement.querySelector('#promoMessage').textContent = promotion.message || 'No message provided.';
+                
+                // Set stats (placeholder - replace with actual analytics)
+                modalElement.querySelector('#promoViews').textContent = promotion.views || '0';
+                modalElement.querySelector('#promoClicks').textContent = promotion.clicks || '0';
+                modalElement.querySelector('#promoLeads').textContent = promotion.leads || '0';
+                
+                const ctr = promotion.views ? ((promotion.clicks || 0) / promotion.views * 100).toFixed(1) : 0;
+                modalElement.querySelector('#promoCTR').textContent = ctr + '%';
+                
+                // Set up extend button
+                const extendBtn = modalElement.querySelector('#extendThisPromotion');
+                extendBtn.onclick = () => {
+                    // Close the current modal
+                    modal.hide();
+                    
+                    // Open extend modal
+                    extendPromotion(promotion.id);
+                };
+                
+                // Restore original content in case modal is reopened
+                modalElement.addEventListener('hidden.bs.modal', function onModalHidden() {
+                    modalElement.removeEventListener('hidden.bs.modal', onModalHidden);
+                    modalBody.innerHTML = originalContent;
+                }, { once: true });
+                
+            } catch (error) {
+                console.error('Error viewing promotion:', error);
+                
+                // Show error in modal if it's still open
+                const modalElement = document.getElementById('viewPromotionModal');
+                if (modalElement) {
+                    const modalBody = modalElement.querySelector('.modal-body');
+                    if (modalBody) {
+                        modalBody.innerHTML = `
+                            <div class="alert alert-danger">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                Failed to load promotion details: ${error.message}
+                            </div>
+                            <div class="text-center mt-3">
+                                <button class="btn btn-primary" onclick="viewPromotion('${promotionId}')">
+                                    <i class="fas fa-sync-alt me-2"></i>Try Again
+                                </button>
+                            </div>`;
+                    }
+                } else {
+                    // Fallback to alert if modal isn't available
+                    alert('Failed to view promotion: ' + error.message);
+                }
+            }
+        }
+
+        // Calculate extension price
+        function calculateExtensionPrice(type, days) {
+            // Use the same pricing as new promotions
+            return calculatePromotionPrice(type, days);
+        }
+        
+        // Update extension price when date changes
+        async function updateExtensionPrice() {
+            const promotionId = document.getElementById('extendPromotionId').value;
+            const newEndDate = new Date(document.getElementById('extendEndDate').value);
+            
+            if (!promotionId || isNaN(newEndDate.getTime())) {
+                document.getElementById('extensionPrice').textContent = 'This extension will cost $0.00';
+                return;
+            }
+            
+            try {
+                // Get current promotion details
+                const promotionDoc = await db.collection('promotions').doc(promotionId).get();
+                if (!promotionDoc.exists) {
+                    throw new Error('Promotion not found');
+                }
+                
+                const promotion = promotionDoc.data();
+                const currentEndDate = promotion.endDate.toDate();
+                
+                if (newEndDate <= currentEndDate) {
+                    document.getElementById('extensionPrice').textContent = 'New end date must be after current end date';
+                    return;
+                }
+                
+                // Calculate days to extend
+                const days = Math.ceil((newEndDate - currentEndDate) / (1000 * 60 * 60 * 24));
+                
+                // Calculate price
+                const { total, discount, currency } = calculateExtensionPrice(promotion.type, days);
+                
+                let priceText = `This extension will cost $${total.toFixed(2)} ${currency}`;
+                if (discount > 0) {
+                    priceText += ` ($${discount.toFixed(2)} discount applied)`;
+                }
+                
+                document.getElementById('extensionPrice').textContent = priceText;
+                
+            } catch (error) {
+                console.error('Error calculating extension price:', error);
+                document.getElementById('extensionPrice').textContent = 'Error calculating price';
+            }
+        }
+        
+        // Handle promotion extension submission
+        async function handleExtensionSubmit(e) {
+            e.preventDefault();
+            
+            const promotionId = document.getElementById('extendPromotionId').value;
+            const newEndDate = new Date(document.getElementById('extendEndDate').value);
+            const notifyUser = document.getElementById('notifyUserExtend').checked;
+            const confirmBtn = document.getElementById('confirmExtension');
+            const originalBtnHTML = confirmBtn?.innerHTML || '';
+            
+            // Show loading state
+            if (confirmBtn) {
+                confirmBtn.disabled = true;
+                confirmBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Extending...';
+            }
+            
+            if (!promotionId || isNaN(newEndDate.getTime())) {
+                showAlert('Please fill in all required fields', 'danger');
+                resetButton(confirmBtn, originalBtnHTML);
+                return;
+            }
+            
+            try {
+                // Get promotion details
+                const promotionDoc = await db.collection('promotions').doc(promotionId).get();
+                if (!promotionDoc.exists) {
+                    throw new Error('Promotion not found');
+                }
+                
+                const promotion = promotionDoc.data();
+                const currentEndDate = promotion.endDate.toDate();
+                
+                if (newEndDate <= currentEndDate) {
+                    throw new Error('New end date must be after current end date');
+                }
+                
+                // Calculate extension duration in days
+                const extensionDays = Math.ceil((newEndDate - currentEndDate) / (1000 * 60 * 60 * 24));
+                
+                // Calculate extension price
+                const extensionPrice = calculateExtensionPrice(promotion.type, extensionDays);
+                
+                // Start a batch to update multiple documents
+                const batch = db.batch();
+                const promotionRef = db.collection('promotions').doc(promotionId);
+                
+                // Update promotion end date
+                batch.update(promotionRef, {
+                    endDate: firebase.firestore.Timestamp.fromDate(newEndDate),
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    price: (promotion.price || 0) + extensionPrice.total
+                });
+                
+                // Update product's promotion end date if it's the current promotion
+                if (promotion.productId) {
+                    const productRef = db.collection('products').doc(promotion.productId);
+                    batch.update(productRef, {
+                        promotionEndDate: firebase.firestore.Timestamp.fromDate(newEndDate),
+                        lastUpdated: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                }
+                
+                // Commit the batch
+                await batch.commit();
+                
+                // Notify user if selected
+                if (notifyUser) {
+                    try {
+                        await db.collection('notifications').add({
+                            userId: promotion.userId,
+                            type: 'promotion_extended',
+                            title: 'Promotion Extended',
+                            message: `Your promotion for "${promotion.productTitle}" has been extended until ${newEndDate.toLocaleDateString()}.`,
+                            read: false,
+                            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                            metadata: {
+                                productId: promotion.productId,
+                                promotionId: promotionId
+                            }
+                        });
+                    } catch (notifError) {
+                        console.error('Error sending notification:', notifError);
+                        // Don't fail the whole operation if notification fails
+                    }
+                }
+                
+                // Close the modal
+                const modal = bootstrap.Modal.getInstance(document.getElementById('extendPromotionModal'));
+                modal.hide();
+                
+                // Show success message
+                showAlert('Promotion extended successfully!', 'success');
+                
+                // Refresh the promotions list
+                await loadUserPromotions();
+                
+            } catch (error) {
+                console.error('Error extending promotion:', error);
+                showAlert('Failed to extend promotion: ' + error.message, 'danger');
+            } finally {
+                resetButton(confirmBtn, originalBtnHTML);
+            }
+        }
+
+        // Update extension price when date changes
+        async function updateExtensionPrice() {
+            const promotionId = document.getElementById('extendPromotionId').value;
+            const newEndDate = new Date(document.getElementById('extendEndDate').value);
+            
+            if (!promotionId || isNaN(newEndDate.getTime())) {
+                document.getElementById('extensionPrice').textContent = 'This extension will cost $0.00';
+                return;
+            }
+            
+            try {
+                // Get current promotion details
+                const promotionDoc = await db.collection('promotions').doc(promotionId).get();
+                if (!promotionDoc.exists) {
+                    throw new Error('Promotion not found');
+                }
+                
+                const promotion = promotionDoc.data();
+                const currentEndDate = promotion.endDate.toDate();
+                
+                if (newEndDate <= currentEndDate) {
+                    document.getElementById('extensionPrice').textContent = 'End date must be after current end date';
+                    return;
+                }
+                
+                // Calculate extension duration in days
+                const extensionDays = Math.ceil((newEndDate - currentEndDate) / (1000 * 60 * 60 * 24));
+                
+                // Calculate extension price
+                const extensionPrice = calculateExtensionPrice(promotion.type, extensionDays);
+                
+                // Update the price display
+                document.getElementById('extensionPrice').innerHTML = `
+                    This extension will cost <strong>$${extensionPrice.total.toFixed(2)}</strong>
+                    ${extensionPrice.discount > 0 ? 
+                        `<br><small class="text-success">You save $${extensionPrice.discount.toFixed(2)} (${(extensionPrice.discount / (extensionPrice.total + extensionPrice.discount) * 100).toFixed(0)}% off)</small>` : 
+                        ''}
+                `;
+                
+            } catch (error) {
+                console.error('Error calculating extension price:', error);
+                document.getElementById('extensionPrice').textContent = 'Error calculating price';
+            }
+        }
+        
+        // Update promotion price when inputs change
+        function updatePromotionPrice() {
+            const type = document.getElementById('promotionType').value;
+            const startDate = new Date(document.getElementById('startDate').value);
+            const endDate = new Date(document.getElementById('endDate').value);
+            
+            if (!type || isNaN(startDate.getTime()) || isNaN(endDate.getTime())) {
+                document.getElementById('promotionPrice').textContent = 'This promotion will cost $0.00';
+                return;
+            }
+            
+            const days = Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24));
+            const { total, discount, currency } = calculatePromotionPrice(type, days);
+            
+            let priceText = `This promotion will cost $${total.toFixed(2)} ${currency}`;
+            if (discount > 0) {
+                priceText += ` ($${discount.toFixed(2)} discount applied)`;
+            }
+            
+            document.getElementById('promotionPrice').innerHTML = priceText;
+        }
+        
+        // Handle promotion form submission
+        async function handlePromotionSubmit(e) {
+            e.preventDefault();
+            
+            const promotionType = document.getElementById('promotionType').value;
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            const notifyUser = document.getElementById('notifyUser').checked;
+            const promotionMessage = document.getElementById('promotionMessage').value.trim();
+            const confirmBtn = document.getElementById('confirmPromotion');
+            const originalBtnHTML = confirmBtn?.innerHTML || '';
+            
+            // Show loading state
+            if (confirmBtn) {
+                confirmBtn.disabled = true;
+                confirmBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Creating...';
+            }
+            
+            // Basic validation
+            if (!promotionType || !startDate || !endDate) {
+                showAlert('Please fill in all required fields', 'danger');
+                resetButton(confirmBtn, originalBtnHTML);
+                return;
+            }
+            
+            const start = new Date(startDate);
+            const end = new Date(endDate);
+            
+            if (start >= end) {
+                showAlert('End date must be after start date', 'warning');
+                resetButton(confirmBtn, originalBtnHTML);
+                return;
+            }
+            
+            const currentProductId = document.getElementById('currentProductId').value;
+            if (!currentProductId) {
+                showAlert('No product selected', 'danger');
+                console.error('No product selected');
+                resetButton(confirmBtn, originalBtnHTML);
+                return;
+            }
+            
+            try {
+                // Get the current user ID from the URL
+                const urlParams = new URLSearchParams(window.location.search);
+                const userId = urlParams.get('id');
+                
+                if (!userId) {
+                    throw new Error('User ID not found in URL');
+                }
+                
+                // Get product details
+                const productDoc = await db.collection('products').doc(currentProductId).get();
+                if (!productDoc.exists) {
+                    throw new Error('Product not found');
+                }
+                
+                const product = productDoc.data();
+                
+                // Create promotion data
+                const promotionData = {
+                    productId: currentProductId,
+                    productTitle: product.title,
+                    productImage: product.images?.[0] || '',
+                    userId: userId,
+                    type: promotionType,
+                    startDate: firebase.firestore.Timestamp.fromDate(start),
+                    endDate: firebase.firestore.Timestamp.fromDate(end),
+                    status: 'active',
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    price: parseFloat(document.getElementById('totalPrice').textContent.replace('$', '')),
+                    message: promotionMessage || ''
+                };
+                
+                // Start a batch to update multiple documents
+                const batch = db.batch();
+                
+                // Add promotion to promotions collection
+                const promotionRef = db.collection('promotions').doc();
+                batch.set(promotionRef, promotionData);
+                
+                // Update product's promotion status
+                const productRef = db.collection('products').doc(currentProductId);
+                batch.update(productRef, {
+                    isPromoted: true,
+                    promotionStartDate: firebase.firestore.Timestamp.fromDate(start),
+                    promotionEndDate: firebase.firestore.Timestamp.fromDate(end),
+                    promotionType: promotionType,
+                    lastUpdated: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                
+                // Commit the batch
+                await batch.commit();
+                
+                // Send notification to user if selected
+                if (notifyUser) {
+                    try {
+                        await db.collection('notifications').add({
+                            userId: userId,
+                            type: 'promotion_created',
+                            title: 'Promotion Created',
+                            message: `Your product "${product.title}" has been promoted!`,
+                            read: false,
+                            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                            metadata: {
+                                productId: currentProductId,
+                                promotionId: promotionRef.id
+                            }
+                        });
+                    } catch (notifError) {
+                        console.error('Error sending notification:', notifError);
+                        // Don't fail the whole operation if notification fails
+                    }
+                }
+                
+                // Close the modal
+                const modal = bootstrap.Modal.getInstance(document.getElementById('promotionModal'));
+                modal.hide();
+                
+                // Show success message
+                showAlert('Promotion created successfully!', 'success');
+                
+                // Refresh the products list
+                await loadUserProducts();
+                
+            } catch (error) {
+                console.error('Error creating promotion:', error);
+                showAlert('Failed to create promotion: ' + error.message, 'danger');
+            } finally {
+                resetButton(confirmBtn, originalBtnHTML);
+            }
+        }
+        
+        // Helper function to reset button state
+        function resetButton(button, originalHTML) {
+            if (button) {
+                button.disabled = false;
+                button.innerHTML = originalHTML;
+            }
+        }
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Show loading state
+            const mainContent = document.querySelector('.main-content');
+            const loadingHTML = `
+                <div class="d-flex justify-content-center align-items-center" style="min-height: 60vh;">
+                    <div class="text-center">
+                        <div class="spinner-border text-primary mb-3" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p>Loading user data...</p>
+                    </div>
+                </div>`;
+            mainContent.innerHTML = loadingHTML;
+
+            if (!userId) {
+                showAlert('No user ID provided', 'danger');
+                setTimeout(() => window.location.href = 'admin-promotion-management.html', 2000);
+                return;
+            }
+            
+            try {
+                // Load user data first
+                await loadUserData();
+                
+                // Initialize modals and event listeners after user data is loaded
+                const promotionModal = document.getElementById('promotionModal');
+                if (promotionModal) {
+                    // Set up event listeners for the promotion modal
+                    document.getElementById('promotionType').addEventListener('change', updatePromotionPrice);
+                    document.getElementById('startDate').addEventListener('change', updatePromotionPrice);
+                    document.getElementById('endDate').addEventListener('change', updatePromotionPrice);
+                    document.getElementById('confirmPromotion').addEventListener('click', handlePromotionSubmit);
+                    
+                    // Set minimum date for end date when start date changes
+                    document.getElementById('startDate').addEventListener('change', function() {
+                        document.getElementById('endDate').min = this.value;
+                    });
+                }
+            
+                // Set up click handler for view promotion buttons
+                document.addEventListener('click', async (e) => {
+                    const viewBtn = e.target.closest('.view-promotion');
+                    if (viewBtn) {
+                        e.preventDefault();
+                        const promotionId = viewBtn.dataset.id;
+                        if (promotionId) {
+                            await viewPromotion(promotionId);
+                        }
+                    }
+                });
+                
+                // Set minimum date for start date to now
+                const now = new Date();
+                const timezoneOffset = now.getTimezoneOffset() * 60000; // Convert minutes to milliseconds
+                const localISOTime = (new Date(now - timezoneOffset)).toISOString().slice(0, 16);
+                document.getElementById('startDate').min = localISOTime;
+                document.getElementById('endDate').min = localISOTime;
+                
+                // Initialize extension modal event listeners
+                const extendPromotionModal = document.getElementById('extendPromotionModal');
+                if (extendPromotionModal) {
+                    // Set up event listeners for the extension modal
+                    document.getElementById('extendEndDate').addEventListener('change', updateExtensionPrice);
+                    document.getElementById('confirmExtension').addEventListener('click', handleExtensionSubmit);
+                }
+                
+                // Load user's products and promotions
+                await Promise.all([
+                    loadUserProducts(),
+                    loadUserPromotions()
+                ]);
+                
+                // Set up logout button
+                document.getElementById('logout-btn').addEventListener('click', async (e) => {
+                    e.preventDefault();
+                    try {
+                        await auth.signOut();
+                        window.location.href = 'admin-login.html';
+                    } catch (error) {
+                        console.error('Logout error:', error);
+                        showAlert('Failed to logout: ' + error.message, 'danger');
+                    }
+                });
+                
+            } catch (error) {
+                console.error('Initialization error:', error);
+                showAlert('Failed to load user data. Please try again.', 'danger');
+                
+                // Add a back button to return to promotions
+                const errorHTML = `
+                    <div class="alert alert-danger">
+                        <h4>Error Loading User Data</h4>
+                        <p>${error.message || 'An error occurred while loading user data.'}</p>
+                        <a href="admin-promotion-management.html" class="btn btn-primary mt-2">
+                            <i class="fas fa-arrow-left me-2"></i>Back to Promotions
+                        </a>
+                    </div>`;
+                const mainContent = document.querySelector('.main-content');
+                mainContent.innerHTML = errorHTML;
+            }
+        });
+    </script>
+</body>
+</html>

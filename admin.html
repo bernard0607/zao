@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Zaolink Admin Dashboard">
+    <title>Admin Dashboard - Zaolink</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Admin Dashboard Styling */
+        .admin-dashboard {
+            display: flex;
+            background-color: #f5f7fa;
+            min-height: 100vh;
+        }
+        
+        /* Sidebar Styling */
+        .admin-sidebar {
+            width: 240px;
+            background-color: #2c3e50;
+            color: white;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+            position: fixed;
+            height: 100%;
+            z-index: 10;
+        }
+        
+        .admin-sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+        }
+        
+        .admin-sidebar-header h2 {
+            font-size: 1.5rem;
+            margin: 0;
+            font-weight: 600;
+        }
+        
+        .admin-sidebar-nav ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .admin-sidebar-nav li {
+            margin: 0;
+        }
+        
+        .admin-sidebar-nav a {
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            color: #ecf0f1;
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+        }
+        
+        .admin-sidebar-nav a:hover {
+            background-color: rgba(255,255,255,0.1);
+        }
+        
+        .admin-sidebar-nav a.active {
+            background-color: rgba(255,255,255,0.1);
+            border-left-color: #4CAF50;
+        }
+        
+        .admin-sidebar-nav i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+        
+        /* Main Content Area */
+        .admin-main {
+            flex: 1;
+            padding: 30px;
+            margin-left: 240px;
+        }
+        
+        .admin-main h1 {
+            margin-top: 0;
+            margin-bottom: 30px;
+            color: #2c3e50;
+            font-weight: 500;
+        }
+        
+        /* Card Styling */
+        .admin-card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .admin-card h3 {
+            margin-top: 0;
+            color: #2c3e50;
+            font-weight: 500;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 20px;
+        }
+        
+        .stat-card {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            transition: transform 0.3s;
+            border-top: 3px solid #4CAF50;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-card h4 {
+            margin-top: 0;
+            color: #555;
+            font-weight: 400;
+            font-size: 1rem;
+        }
+        
+        .stat-card p {
+            margin-bottom: 0;
+            font-size: 2rem;
+            font-weight: 600;
+            color: #4CAF50;
+        }
+        
+        /* Table Styling */
+        .table-responsive {
+            overflow-x: auto;
+        }
+        
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .table th, .table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+        }
+        
+        .table th {
+            background-color: #f8f9fa;
+            font-weight: 500;
+        }
+        
+        .table tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        /* Badge Styling */
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        
+        .badge.success {
+            background-color: #d1e7dd;
+            color: #0f5132;
+        }
+        
+        .badge.warning {
+            background-color: #fff3cd;
+            color: #664d03;
+        }
+        
+        .badge.standard {
+            background-color: #cfe2ff;
+            color: #084298;
+        }
+        
+        .badge.special {
+            background-color: #ffe5d0;
+            color: #864000;
+        }
+        
+        .badge.premium {
+            background-color: #e8d4fd;
+            color: #5b0cc9;
+        }
+        
+        /* Table Actions */
+        .table-actions {
+            white-space: nowrap;
+        }
+        
+        .table-actions i {
+            margin-right: 10px;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 50%;
+            transition: all 0.2s;
+        }
+        
+        .table-actions .fa-eye {
+            color: #4361ee;
+        }
+        
+        .table-actions .fa-eye:hover {
+            background-color: #eef1ff;
+        }
+        
+        .table-actions .fa-check {
+            color: #4CAF50;
+        }
+        
+        .table-actions .fa-check:hover {
+            background-color: #e8f5e9;
+        }
+        
+        .table-actions .fa-times {
+            color: #dc3545;
+        }
+        
+        .table-actions .fa-times:hover {
+            background-color: #ffebee;
+        }
+        
+        /* Alert Styling */
+        .alert {
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            border: 1px solid transparent;
+        }
+        
+        .alert-danger {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+        
+        .alert-success {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .admin-sidebar {
+                width: 60px;
+                overflow: hidden;
+            }
+            
+            .admin-sidebar-header h2 {
+                display: none;
+            }
+            
+            .admin-sidebar-nav a span {
+                display: none;
+            }
+            
+            .admin-sidebar-nav i {
+                margin-right: 0;
+                font-size: 1.2rem;
+            }
+            
+            .admin-main {
+                margin-left: 60px;
+                padding: 20px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+            
+            .stat-card p {
+                font-size: 1.5rem;
+            }
+        }
+        
+        .text-center {
+            text-align: center;
+        }
+    </style>
+</head>
+<body class="admin-dashboard">
+    <!-- Emergency close button -->
+    <button id="emergency-close-btn" style="position: fixed; top: 10px; right: 10px; z-index: 10000; background: #ff3860; color: white; border: none; border-radius: 4px; padding: 8px 15px; cursor: pointer; font-weight: bold; box-shadow: 0 2px 8px rgba(0,0,0,0.3); display: none;" onclick="closeAllModals()">Close Stuck Popup</button>
+    
+    <!-- Modal cleanup script -->
+    <script>
+        // Function to close all modals and clean up any modal-related elements
+        function closeAllModals() {
+            // Hide all modals
+            const modals = document.querySelectorAll('.modal');
+            modals.forEach(modal => {
+                modal.style.display = 'none';
+            });
+            
+            // Remove any modal backdrops
+            const backdrops = document.querySelectorAll('.modal-backdrop');
+            backdrops.forEach(backdrop => {
+                if (backdrop.parentNode) {
+                    backdrop.parentNode.removeChild(backdrop);
+                }
+            });
+            
+            // Reset body styles
+            document.body.style.overflow = '';
+            document.body.classList.remove('modal-open');
+            
+            // Hide emergency button
+            document.getElementById('emergency-close-btn').style.display = 'none';
+            
+            console.log('All modals have been closed');
+        }
+        
+        // Auto-close modals on page load
+        window.addEventListener('load', closeAllModals);
+        
+        // Set timer to show emergency button if a modal stays open too long
+        setTimeout(() => {
+            const anyModalVisible = Array.from(document.querySelectorAll('.modal'))
+                .some(modal => modal.style.display === 'flex' || modal.style.display === 'block');
+                
+            if (anyModalVisible) {
+                document.getElementById('emergency-close-btn').style.display = 'block';
+            }
+        }, 10000); // Show after 10 seconds if a modal is stuck
+    </script>
+    <aside class="admin-sidebar">
+        <div class="admin-sidebar-header">
+            <h2>Zaolink Admin</h2>
+        </div>
+        <nav class="admin-sidebar-nav">
+            <ul>
+                <li><a href="admin.html" class="active"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                <li><a href="admin-promotion-management.html"><i class="fas fa-bullhorn"></i> Promotions</a></li>
+                <li><a href="blog-admin.html"><i class="fas fa-blog"></i> Blog Posts</a></li>
+                <li><a href="ad-management.html"><i class="fas fa-ad"></i> Ad Management</a></li>
+                <!-- <li><a href="success-stories.html"><i class="fas fa-star"></i> Success Stories Users</a></li> -->
+                <li><a href="user-management-admin.html"><i class="fas fa-star"></i> Users</a></li>
+                <li><a href="success-stories-admin.html"><i class="fas fa-star"></i> success-stories-admin</a></li>
+                <li><a href="index.html"><i class="fas fa-globe"></i> View Site</a></li>
+                <li><a href="#" id="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <main class="admin-main">
+        <h1>Admin Dashboard</h1>
+        
+        <div class="admin-card">
+            <h3>Quick Stats</h3>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h4>Total Users</h4>
+                    <p id="total-users">0</p>
+                </div>
+                <div class="stat-card">
+                    <h4>Active Promotions</h4>
+                    <p id="active-promotions">0</p>
+                </div>
+                <div class="stat-card">
+                    <h4>Pending Verifications</h4>
+                    <p id="pending-verifications">0</p>
+                </div>
+                <div class="stat-card">
+                    <h4>Active Ads</h4>
+                    <p id="active-ads">0</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="admin-card">
+            <h3>Recent Users</h3>
+            <div class="table-responsive">
+                <table class="table" id="recent-users-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Location</th>
+                            <th>Verified</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="admin-card">
+            <h3>Recent Promoted Posts</h3>
+            <div class="table-responsive">
+                <table class="table" id="promoted-posts-table">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Price</th>
+                            <th>Promotion Type</th>
+                            <th>Expires</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+    <script src="js/main.js" type="module"></script>
+    <script src="js/firebase.js" type="module"></script>
+    <script src="js/auth.js" type="module"></script>
+    <script src="js/admin.js" type="module"></script>
+    <script type="module">
+        import { verifyAdmin, getAllUsers, getAllPromotions, getActiveAds, verifyFarmer, cancelPromotion, getPlatformStats } from './js/admin.js';
+        import { logout } from './js/auth.js';
+        
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                // Verify admin status
+                await verifyAdmin();
+                
+                // Load dashboard data
+                await loadDashboardData();
+                
+                // Add event listeners for user actions
+                addEventListeners();
+                
+                // Logout button
+                document.getElementById('logout-btn').addEventListener('click', async (e) => {
+                    e.preventDefault();
+                    await logout();
+                    window.location.href = 'login.html';
+                });
+            } catch (error) {
+                console.error("Admin dashboard error:", error);
+                alert("There was an error loading the admin dashboard. Please try again.");
+            }
+        });
+        
+        function addEventListeners() {
+            // Add event delegation for verification requests
+            document.querySelector('#recent-users-table tbody').addEventListener('click', async (e) => {
+                // Handle verify user button click
+                if (e.target.classList.contains('verify-user')) {
+                    const userId = e.target.dataset.id;
+                    if (confirm('Are you sure you want to verify this user?')) {
+                        try {
+                            const result = await verifyFarmer(userId);
+                            if (result.success) {
+                                alert('User successfully verified!');
+                                // Update UI
+                                e.target.closest('tr').querySelector('td:nth-child(4)').innerHTML = 
+                                    '<span class="badge success">Yes</span>';
+                                e.target.remove();
+                                // Refresh stats
+                                loadDashboardData();
+                            } else {
+                                alert('Error verifying user: ' + result.error);
+                            }
+                        } catch (error) {
+                            console.error('Error verifying user:', error);
+                            alert('An error occurred while verifying the user');
+                        }
+                    }
+                }
+                
+                // Handle view user click
+                if (e.target.classList.contains('view-user')) {
+                    const userId = e.target.dataset.id;
+                    window.location.href = `user-management-admin.html?id=${userId}`;
+                }
+            });
+            
+            // Add event delegation for promotion actions
+            document.querySelector('#promoted-posts-table tbody').addEventListener('click', async (e) => {
+                // Handle view post click
+                if (e.target.classList.contains('view-post')) {
+                    const postId = e.target.dataset.id;
+                    window.open(`post-view.html?id=${postId}`, '_blank');
+                }
+                
+                // Handle cancel promotion
+                if (e.target.classList.contains('cancel-promotion')) {
+                    const postId = e.target.dataset.id;
+                    if (confirm('Are you sure you want to cancel this promotion?')) {
+                        try {
+                            const result = await cancelPromotion(postId);
+                            if (result.success) {
+                                alert('Promotion successfully cancelled!');
+                                // Remove row from table
+                                e.target.closest('tr').remove();
+                                // Refresh stats
+                                loadDashboardData();
+                            } else {
+                                alert('Error cancelling promotion: ' + result.error);
+                            }
+                        } catch (error) {
+                            console.error('Error cancelling promotion:', error);
+                            alert('An error occurred while cancelling the promotion');
+                        }
+                    }
+                }
+            });
+        }
+        
+        async function loadDashboardData() {
+            try {
+                // First try to get platform stats for a quicker overview
+                const statsResult = await getPlatformStats();
+                if (statsResult.success) {
+                    // Update dashboard with stats
+                    document.getElementById('total-users').textContent = statsResult.stats.totalUsers || 0;
+                    document.getElementById('active-promotions').textContent = statsResult.stats.activePromotions || 0;
+                    document.getElementById('pending-verifications').textContent = statsResult.stats.pendingVerifications || 0;
+                    document.getElementById('active-ads').textContent = statsResult.stats.activeAds || 0;
+                }
+                
+                // Load users
+                const usersResult = await getAllUsers();
+                if (usersResult.success) {
+                    // If we didn't get stats earlier, update user counts now
+                    if (!statsResult.success) {
+                        document.getElementById('total-users').textContent = usersResult.users.length;
+                        const pendingVerifications = usersResult.users.filter(user => !user.verified).length;
+                        document.getElementById('pending-verifications').textContent = pendingVerifications;
+                    }
+                    
+                    // Populate recent users table (first 5)
+                    const recentUsersTable = document.querySelector('#recent-users-table tbody');
+                    recentUsersTable.innerHTML = '';
+                    
+                    // Sort users by most recent first
+                    const sortedUsers = usersResult.users.sort((a, b) => {
+                        return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
+                    }).slice(0, 5);
+                    
+                    if (sortedUsers.length > 0) {
+                        sortedUsers.forEach(user => {
+                            const row = document.createElement('tr');
+                            row.innerHTML = `
+                                <td>${user.name || 'N/A'}</td>
+                                <td>${user.email || 'N/A'}</td>
+                                <td>${user.location || 'N/A'}</td>
+                                <td>${user.verified ? '<span class="badge success">Yes</span>' : '<span class="badge warning">No</span>'}</td>
+                                <td class="table-actions">
+                                    <i class="fas fa-eye view-user" data-id="${user.id}" title="View User"></i>
+                                    ${!user.verified ? `<i class="fas fa-check verify-user" data-id="${user.id}" title="Verify User"></i>` : ''}
+                                </td>
+                            `;
+                            recentUsersTable.appendChild(row);
+                        });
+                    } else {
+                        recentUsersTable.innerHTML = '<tr><td colspan="5" class="text-center">No users found</td></tr>';
+                    }
+                }
+                
+                // Load promotions
+                const promotionsResult = await getAllPromotions();
+                if (promotionsResult.success) {
+                    // If we didn't get stats earlier, update promotion count now
+                    if (!statsResult.success) {
+                        document.getElementById('active-promotions').textContent = promotionsResult.promotions.length;
+                    }
+                    
+                    // Populate promoted posts table
+                    const promotedPostsTable = document.querySelector('#promoted-posts-table tbody');
+                    promotedPostsTable.innerHTML = '';
+                    
+                    // Filter to show only active promotions
+                    const activePromotions = promotionsResult.promotions
+                        .filter(post => post.promotion.expiresAt > new Date())
+                        .slice(0, 5);
+                    
+                    if (activePromotions.length > 0) {
+                        activePromotions.forEach(post => {
+                            const expiresIn = Math.max(1, Math.ceil((post.promotion.expiresAt - new Date()) / (1000 * 60 * 60 * 24)));
+                            
+                            const row = document.createElement('tr');
+                            row.innerHTML = `
+                                <td>${post.title || 'Untitled'}</td>
+                                <td>KES ${post.price || 0}</td>
+                                <td>
+                                    <span class="badge ${post.promotion.type === 'monthly' ? 'premium' : 
+                                        post.promotion.type === 'weekly' ? 'special' : 'standard'}">
+                                        ${post.promotion.type.charAt(0).toUpperCase() + post.promotion.type.slice(1)}
+                                    </span>
+                                </td>
+                                <td>${expiresIn} day${expiresIn !== 1 ? 's' : ''}</td>
+                                <td class="table-actions">
+                                    <i class="fas fa-eye view-post" data-id="${post.id}" title="View Post"></i>
+                                    <i class="fas fa-times cancel-promotion" data-id="${post.id}" title="Cancel Promotion"></i>
+                                </td>
+                            `;
+                            promotedPostsTable.appendChild(row);
+                        });
+                    } else {
+                        promotedPostsTable.innerHTML = '<tr><td colspan="5" class="text-center">No active promotions</td></tr>';
+                    }
+                }
+                
+                // Load active ads count if not already loaded with platform stats
+                if (!statsResult.success) {
+                    const adsResult = await getActiveAds();
+                    if (adsResult.success) {
+                        document.getElementById('active-ads').textContent = adsResult.ads.length;
+                    }
+                }
+            } catch (error) {
+                console.error("Error loading dashboard data:", error);
+                // Show error message but don't block the UI
+                const errorDiv = document.createElement('div');
+                errorDiv.className = 'alert alert-danger';
+                errorDiv.textContent = 'There was an error loading some dashboard data. Please refresh the page.';
+                document.querySelector('.admin-main').prepend(errorDiv);
+            }
+        }
+    </script>
+</body>
+</html>
+
+
+
+

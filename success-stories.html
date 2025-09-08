@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Read inspiring success stories from farmers and sellers using Zaolink to grow their agricultural businesses in Kenya">
+    <meta name="keywords" content="farmer success Kenya, zaolink testimonials, agriculture stories, verified farmer experiences, farming wins Kenya, Zaolink, sokomoja, sokoni, mamamboga,  kilimo biashara, farmers gold, agricultural gold, agriculture gold, mkulima smart, mavuno, what is the price of, kenya farmers, farmer zone kenya, Kenyan farmer, farmers network kenya, farmers, farmers agriculture, agriculture education, revolutionizing agriculture, smart farming, agrihub, farming revolution, farming in kenya, farmers choice, starting a farm from scratch, agriculture farming, dairy farming, farming vegetables, creative farm ideas, modern agriculture farming, farmlife, agriculture, investment, gen-z farmers, young farmers, genz farmers, farmers life, agriculture money, farming money, youth money, farming money, profitable farming, rich farming, free market, online market for farmers, farm produce Kenya, sell farm goods, connect buyers and farmers, agriculture platform Kenya, direct farm selling, farming ecommerce Kenya">
+    <title>Success Stories - Zaolink</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4CAF50;
+            --secondary-color: #2a6013;
+            --accent-color: #e1efd6;
+            --light-bg: #f8fbf3;
+            --text-dark: #333;
+            --text-medium: #666;
+            --text-light: #888;
+            --border-color: #e0e0e0;
+            --shadow-sm: 0 2px 5px rgba(0,0,0,0.1);
+            --shadow-md: 0 5px 15px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+            --radius-sm: 4px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+        }
+        
+        body {
+            background-color: var(--light-bg);
+            color: var(--text-dark);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        /* Stories Hero Section */
+        .stories-hero {
+            background: linear-gradient(rgba(42, 96, 19, 0.8), rgba(42, 96, 19, 0.8)), url('images/farmers-hero.jpg');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 100px 0;
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        
+        .stories-hero h1 {
+            font-size: 2.8rem;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+        
+        .stories-hero p {
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin: 0 auto;
+            opacity: 0.9;
+            line-height: 1.6;
+        }
+        
+        /* Stories Filter */
+        .stories-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .stories-filter {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .stories-filter button {
+            padding: 10px 20px;
+            border-radius: var(--radius-md);
+            font-size: 0.95rem;
+            font-weight: 500;
+            border: 2px solid var(--border-color);
+            background: transparent;
+            color: var(--text-medium);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .stories-filter button:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+        
+        .stories-filter button.active {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: white;
+        }
+        
+        .submit-story-cta {
+            margin-left: auto;
+        }
+        
+        .submit-story-cta .btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 24px;
+            font-weight: 600;
+            border-radius: var(--radius-md);
+            background-color: var(--primary-color);
+            color: white;
+            transition: all 0.3s ease;
+        }
+        
+        .submit-story-cta .btn:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        /* Story Cards */
+        .story-card {
+            display: flex;
+            background: white;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 40px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .story-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .story-image {
+            flex: 1;
+            min-height: 300px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .story-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        
+        .story-card:hover .story-image img {
+            transform: scale(1.05);
+        }
+        
+        .story-content {
+            flex: 1;
+            padding: 35px;
+        }
+        
+        .story-meta {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .story-author {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            margin-right: 15px;
+            object-fit: cover;
+            border: 3px solid var(--accent-color);
+        }
+        
+        .story-meta div h4 {
+            color: var(--text-dark);
+            font-size: 1.1rem;
+            margin: 0 0 5px 0;
+        }
+        
+        .story-meta div small {
+            color: var(--text-light);
+            font-size: 0.85rem;
+        }
+        
+        .story-title {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            color: var(--secondary-color);
+            line-height: 1.3;
+        }
+        
+        .featured-badge {
+            display: inline-block;
+            background: var(--primary-color);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin-left: 12px;
+            vertical-align: middle;
+            font-weight: 600;
+        }
+        
+        .story-content p {
+            color: var(--text-medium);
+            line-height: 1.7;
+            margin-bottom: 25px;
+            font-size: 1.05rem;
+        }
+        
+        .story-content .btn {
+            padding: 10px 20px;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            display: inline-block;
+            transition: all 0.3s ease;
+        }
+        
+        .story-content .btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        /* Empty and Error States */
+        .empty, .error {
+            text-align: center;
+            padding: 40px;
+            background: white;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            margin: 30px 0;
+            color: var(--text-medium);
+        }
+        
+        .error {
+            color: #d32f2f;
+            border-left: 4px solid #d32f2f;
+        }
+        
+        /* Responsive Adjustments */
+        @media (max-width: 992px) {
+            .story-card {
+                flex-direction: column;
+            }
+            
+            .story-image {
+                min-height: 250px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .stories-hero {
+                padding: 70px 0;
+            }
+            
+            .stories-hero h1 {
+                font-size: 2.2rem;
+            }
+            
+            .stories-top {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .stories-filter {
+                width: 100%;
+                overflow-x: auto;
+                white-space: nowrap;
+                padding-bottom: 10px;
+                -webkit-overflow-scrolling: touch;
+            }
+            
+            .submit-story-cta {
+                margin-left: 0;
+                width: 100%;
+            }
+            
+            .submit-story-cta .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .story-content {
+                padding: 25px 20px;
+            }
+            
+            .story-title {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+     <header>
+        <div class="container">
+            <nav>
+                <div class="logo">
+                    <a href="index.html">
+                        <img src="images/zaolink-logo.png" alt="Zaolink Logo" class="logo-img">
+                        <span class="logo-text">Zaolink</span>
+                    </a>
+                </div>
+                <ul class="nav-links">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="posts.html">Products</a></li>
+                    <li><a href="about-us.html">About Us</a></li>
+                    <li><a href="blog.html">Blog</a></li>
+                    <li><a href="success-stories.html" class="active">Success Stories</a></li>
+                    <li><a href="faq.html">FAQ</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                </ul>
+                <div class="auth-buttons">
+                    <a href="login.html" class="btn btn-outline">Login</a>
+                    <a href="signup.html" class="btn btn-primary">Sign Up</a>
+                </div>
+                <div class="mobile-menu">
+                    <i class="fas fa-bars"></i>
+                </div>
+            </nav>
+        </div>
+    </header>
+    
+    <main>
+        <section class="stories-hero">
+            <div class="container">
+                <h1>Farmer Success Stories</h1>
+                <p>Discover how Zaolink is transforming lives by connecting farmers and sellers to markets and opportunities</p>
+            </div>
+        </section>
+        
+        <div class="container">
+            <div class="stories-top">
+                <div class="stories-filter">
+                    <button class="btn btn-outline active" data-filter="all">All Stories</button>
+                    <button class="btn btn-outline" data-filter="featured">Featured</button>
+                    <button class="btn btn-outline" data-filter="crops">Crop Farmers</button>
+                    <button class="btn btn-outline" data-filter="livestock">Livestock</button>
+                </div>
+                
+                <div class="submit-story-cta">
+                    <a href="submit-success-story.html" class="btn btn-primary">
+                        <i class="fas fa-plus-circle"></i> Share Your Success Story
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Loading Indicator -->
+            <div id="loading-indicator" class="stories-loading" style="display: none;">
+                <div class="spinner"></div>
+                <p>Loading stories...</p>
+            </div>
+            
+            <!-- Stories Container -->
+            <div class="stories-grid" id="stories-container">
+                <!-- Stories will be loaded here -->
+                <div class="loading">Loading success stories...</div>
+            </div>
+            
+            <!-- Pagination -->
+            <div id="pagination" class="pagination" style="display: none;">
+                <!-- Pagination buttons will be added here by JavaScript -->
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2025 Zaolink. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+    <!-- Footer same as other pages -->
+    <script src="js/main.js" type="module"></script>
+    <script src="./js/firebase.js" type="module"></script>
+    <style>
+        /* Pagination Styles */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            margin: 40px 0;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .pagination button {
+            padding: 8px 16px;
+            border: 1px solid var(--border-color);
+            background: white;
+            color: var(--text-medium);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 500;
+        }
+        
+        .pagination button:hover:not(:disabled) {
+            background: var(--light-bg);
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+        
+        .pagination button.active {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+            color: white;
+        }
+        
+        .pagination button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .stories-loading {
+            text-align: center;
+            padding: 40px 0;
+            color: var(--text-medium);
+        }
+        
+        .stories-loading .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(0,0,0,0.1);
+            border-radius: 50%;
+            border-top-color: var(--primary-color);
+            animation: spin 1s ease-in-out infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+    
+    <script type="module">
+        import { collection, getDocs, db, query, orderBy, limit, startAfter } from './js/firebase.js';
+        
+        // Configuration
+        const STORIES_PER_PAGE = 6;
+        let currentPage = 1;
+        let lastVisible = null;
+        let hasMore = true;
+        let isLoading = false;
+        let currentFilter = 'all';
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initialize the page
+            loadStories();
+            setupEventListeners();
+        });
+        
+        async function loadStories() {
+            if (isLoading) return;
+            
+            const storiesContainer = document.getElementById('stories-container');
+            const paginationContainer = document.getElementById('pagination');
+            
+            try {
+                isLoading = true;
+                showLoading(true);
+                
+                // Clear container only on first page load
+                if (currentPage === 1) {
+                    storiesContainer.innerHTML = '';
+                }
+                
+                let q = query(
+                    collection(db, "successStories"),
+                    orderBy("createdAt", "desc"),
+                    limit(STORIES_PER_PAGE)
+                );
+                
+                // If not first page, start after last document from previous page
+                if (currentPage > 1 && lastVisible) {
+                    q = query(
+                        collection(db, "successStories"),
+                        orderBy("createdAt", "desc"),
+                        startAfter(lastVisible),
+                        limit(STORIES_PER_PAGE)
+                    );
+                }
+                
+                const querySnapshot = await getDocs(q);
+                
+                if (querySnapshot.empty && currentPage === 1) {
+                    storiesContainer.innerHTML = '<div class="empty">No success stories found</div>';
+                    paginationContainer.style.display = 'none';
+                    return;
+                }
+                
+                // Update last visible document for pagination
+                if (!querySnapshot.empty) {
+                    lastVisible = querySnapshot.docs[querySnapshot.docs.length - 1];
+                    hasMore = querySnapshot.docs.length === STORIES_PER_PAGE;
+                } else {
+                    hasMore = false;
+                }
+                
+                // Process and display stories
+                querySnapshot.forEach(doc => {
+                    const story = doc.data();
+                    renderStory(story, doc.id);
+                });
+                
+                // Update pagination controls
+                updatePagination();
+                
+            } catch (error) {
+                console.error("Error loading stories:", error);
+                storiesContainer.innerHTML = `
+                    <div class="error">
+                        <p>Error loading stories. Please try again.</p>
+                        <button class="btn btn-outline" onclick="window.location.reload()">Reload</button>
+                    </div>
+                `;
+            } finally {
+                isLoading = false;
+                showLoading(false);
+            }
+        }
+        
+        function renderStory(story, docId) {
+            const storiesContainer = document.getElementById('stories-container');
+            const storyDate = story.createdAt.toDate();
+            const formattedDate = storyDate.toLocaleDateString('en-US', { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+            
+            const storyElement = document.createElement('div');
+            storyElement.className = 'story-card';
+            storyElement.dataset.category = story.category || 'all';
+            storyElement.dataset.featured = story.featured || false;
+            
+            storyElement.innerHTML = `
+                <div class="story-image">
+                    <img src="${story.imageUrl || 'images/default-story.jpg'}" alt="${story.title}" loading="lazy">
+                </div>
+                <div class="story-content">
+                    <div class="story-meta">
+                        <img src="${story.authorImage || 'images/default-avatar.jpg'}" alt="${story.author}" class="story-author" loading="lazy">
+                        <div>
+                            <h4>${story.author}</h4>
+                            <small>${formattedDate}</small>
+                        </div>
+                    </div>
+                    <h2 class="story-title">
+                        ${story.title}
+                        ${story.featured ? '<span class="featured-badge">Featured</span>' : ''}
+                    </h2>
+                    <p>${story.content.substring(0, 200)}...</p>
+                    <a href="blog-article.html?id=${docId}" class="btn btn-outline">Read Full Story</a>
+                </div>
+            `;
+            
+            storiesContainer.appendChild(storyElement);
+        }
+        
+        function updatePagination() {
+            const paginationContainer = document.getElementById('pagination');
+            paginationContainer.innerHTML = '';
+            
+            // Previous button
+            const prevButton = document.createElement('button');
+            prevButton.innerHTML = '&laquo; Previous';
+            prevButton.disabled = currentPage === 1 || isLoading;
+            prevButton.addEventListener('click', () => {
+                if (currentPage > 1) {
+                    currentPage--;
+                    loadStories();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            });
+            
+            // Page numbers
+            const pageInfo = document.createElement('span');
+            pageInfo.className = 'page-info';
+            pageInfo.textContent = `Page ${currentPage}`;
+            
+            // Next button
+            const nextButton = document.createElement('button');
+            nextButton.innerHTML = 'Next &raquo;';
+            nextButton.disabled = !hasMore || isLoading;
+            nextButton.addEventListener('click', () => {
+                if (hasMore) {
+                    currentPage++;
+                    loadStories();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            });
+            
+            paginationContainer.appendChild(prevButton);
+            paginationContainer.appendChild(pageInfo);
+            paginationContainer.appendChild(nextButton);
+            
+            // Show pagination only if there are stories
+            paginationContainer.style.display = 'flex';
+        }
+        
+        function showLoading(show) {
+            const loadingElement = document.getElementById('loading-indicator');
+            if (show) {
+                loadingElement.style.display = 'block';
+            } else {
+                loadingElement.style.display = 'none';
+            }
+        }
+        
+        function setupEventListeners() {
+            // Filter buttons
+            document.querySelectorAll('.stories-filter button').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const filter = btn.dataset.filter;
+                    currentFilter = filter;
+                    
+                    // Reset pagination for new filter
+                    currentPage = 1;
+                    lastVisible = null;
+                    hasMore = true;
+                    
+                    // Update active button
+                    document.querySelectorAll('.stories-filter button').forEach(b => {
+                        b.classList.remove('active');
+                    });
+                    btn.classList.add('active');
+                    
+                    // Load stories with new filter
+                    loadStories();
+                });
+            });
+        }
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+

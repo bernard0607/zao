@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Get answers to frequently asked questions about Zaolink, Kenya's leading agricultural marketplace">
+    <meta name="keywords" content="Zaolink FAQs, how to use Zaolink, common questions, farmer support, marketplace help, account help Kenya, Zaolink, sokomoja, sokoni, mamamboga,  kilimo biashara, farmers gold, agricultural gold, agriculture gold, mkulima smart, mavuno, what is the price of, kenya farmers, farmer zone kenya, Kenyan farmer, farmers network kenya, farmers, farmers agriculture, agriculture education, revolutionizing agriculture, smart farming, agrihub, farming revolution, farming in kenya, farmers choice, starting a farm from scratch, agriculture farming, dairy farming, farming vegetables, creative farm ideas, modern agriculture farming, farmlife">
+    <title>FAQ - Zaolink</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4CAF50;
+            --secondary-color: #2a6013;
+            --accent-color: #e1efd6;
+            --light-bg: #f8fbf3;
+            --text-dark: #333;
+            --text-medium: #666;
+            --text-light: #888;
+            --border-color: #e0e0e0;
+            --shadow-sm: 0 2px 5px rgba(0,0,0,0.1);
+            --shadow-md: 0 5px 15px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+            --radius-sm: 4px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+        }
+        
+        body {
+            background-color: var(--light-bg);
+            color: var(--text-dark);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        /* Page Header */
+        .page-header {
+            text-align: center;
+            margin-bottom: 3rem;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .page-header h1 {
+            color: var(--secondary-color);
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .page-header h1:after {
+            content: '';
+            display: block;
+            width: 70px;
+            height: 4px;
+            background: var(--primary-color);
+            margin: 10px auto 0;
+        }
+        
+        .page-header p {
+            font-size: 1.1rem;
+            color: var(--text-medium);
+            line-height: 1.6;
+        }
+        
+        /* FAQ Categories */
+        .faq-categories {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 40px;
+        }
+        
+        .faq-categories button {
+            padding: 10px 20px;
+            border-radius: var(--radius-md);
+            font-size: 0.95rem;
+            font-weight: 500;
+            border: 2px solid var(--border-color);
+            background: transparent;
+            color: var(--text-medium);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .faq-categories button:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+        
+        .faq-categories button.active {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: white;
+        }
+        
+        /* FAQ Section */
+        .faq-section {
+            max-width: 900px;
+            margin: 0 auto 50px;
+        }
+        
+        .faq-item {
+            background: white;
+            border-radius: var(--radius-md);
+            margin-bottom: 15px;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .faq-question {
+            padding: 18px 20px;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--text-dark);
+            background: rgba(76, 175, 80, 0.08);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+        
+        .faq-question:hover {
+            background: rgba(76, 175, 80, 0.15);
+        }
+        
+        .faq-question h3 {
+            margin: 0;
+            font-size: 1.1rem;
+        }
+        
+        .faq-question i {
+            font-size: 0.9rem;
+            color: var(--primary-color);
+        }
+        
+        .faq-answer {
+            padding: 20px;
+            display: none;
+            color: var(--text-medium);
+            line-height: 1.6;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .faq-answer.active {
+            display: block;
+        }
+        
+        /* Contact Prompt */
+        .contact-prompt {
+            text-align: center;
+            background: white;
+            padding: 40px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            margin-top: 60px;
+            margin-bottom: 40px;
+        }
+        
+        .contact-prompt p {
+            font-size: 1.2rem;
+            color: var(--text-dark);
+            margin-bottom: 20px;
+        }
+        
+        .contact-prompt .btn {
+            padding: 12px 25px;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+        
+        /* Responsive Adjustments */
+        @media (max-width: 768px) {
+            .faq-categories {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                padding-bottom: 10px;
+                justify-content: flex-start;
+                -webkit-overflow-scrolling: touch;
+            }
+            
+            .faq-categories button {
+                flex: 0 0 auto;
+                white-space: nowrap;
+            }
+            
+            .page-header h1 {
+                font-size: 2rem;
+            }
+            
+            .contact-prompt {
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">
+                    <a href="index.html">
+                        <img src="images/zaolink-logo.png" alt="Zaolink Logo" class="logo-img">
+                        <span class="logo-text">Zaolink</span>
+                    </a>
+                </div>
+                <ul class="nav-links">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="posts.html">Products</a></li>
+                    <li><a href="about-us.html">About Us</a></li>
+                    <li><a href="blog.html">Blog</a></li>
+                    <li><a href="faq.html" class="active">FAQ</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                </ul>
+                <div class="auth-buttons">
+                    <a href="login.html" class="btn btn-outline">Login</a>
+                    <a href="signup.html" class="btn btn-primary">Sign Up</a>
+                </div>
+                <div class="mobile-menu">
+                    <i class="fas fa-bars"></i>
+                </div>
+            </nav>
+        </div>
+    </header>
+    
+    <main>
+        <div class="container">
+            <div class="page-header">
+                <h1>Frequently Asked Questions</h1>
+                <p>Find answers to common questions about our platform</p>
+            </div>
+            
+            <div class="faq-categories">
+                <button class="btn btn-outline active" data-category="all">All Questions</button>
+                <button class="btn btn-outline" data-category="account">Account</button>
+                <button class="btn btn-outline" data-category="products">Products</button>
+                <button class="btn btn-outline" data-category="payments">Payments</button>
+                <button class="btn btn-outline" data-category="promotion">Promotion</button>
+            </div>
+            
+            <div class="faq-section">
+                <div class="faq-item" data-category="account">
+                    <div class="faq-question">
+                        <h3>What is Zaolink?</h3>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Zaolink is a digital platform that connects farmers and produce sellers directly to buyers. It removes middlemen, promotes transparency, and helps you sell your produce easily and affordably.</p>
+                    </div>
+                </div>
+
+                <div class="faq-section">
+                    <div class="faq-item" data-category="account">
+                        <div class="faq-question">
+                            <h3>Who can use Zaolink?</h3>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="faq-answer">
+                            <p>Anyone! Farmers, buyers, retailers, resellers, hotels, institutions, and even individuals looking for fresh local produce can all use Zaolink.</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-section">
+                        <div class="faq-item" data-category="account">
+                            <div class="faq-question">
+                                <h3>Is Zaolink free to use?</h3>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div class="faq-answer">
+                                <p>Yes! You can sign up and post your products for free. We only charge for promotions (e.g., daily, weekly, or monthly) to boost your posts.</p>
+                            </div>
+                        </div>
+
+            <div class="faq-section">
+                <div class="faq-item" data-category="account">
+                    <div class="faq-question">
+                        <h3>How do I create an account?</h3>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Creating an account is easy! Click on the "Sign Up" button in the top right corner of the page. You'll need to provide your name, email address, phone number, and create a password. After signing up, you can complete your profile with additional details.</p>
+                    </div>
+                </div>
+                
+                <div class="faq-item" data-category="account">
+                    <div class="faq-question">
+                        <h3>What if I forget my password?</h3>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Click Forgot Password on the login page. You’ll get an email to reset your password securely.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item" data-category="account">
+                    <div class="faq-question">
+                        <h3>How do I reset my password?</h3>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>If you've forgotten your password, go to the login page and click on "Forgot password". Enter the email address associated with your account, and we'll send you a link to reset your password. Make sure to check your spam folder if you don't see the email.</p>
+                    </div>
+                </div>
+                
+                <div class="faq-item" data-category="account">
+                    <div class="faq-question">
+                        <h3>How do I become a Verified Farmer</h3>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <P>You can become verified in two ways:</P>
+                        <ol>
+                            <li>One-time Verification – Pay KSh 500 via M-Pesa to verify instantly and gain buyer trust.</li>
+                            <li>Earn It – Use the Monthly Promotion Plan for 3 consecutive months, and Zaolink will automatically verify your account for free.
+                            </li>
+                        </ol>
+                        <p>Being verified boosts your visibility, adds a green checkmark to your profile, and increases buyer trust.</p>
+                        <!-- <p>You can either purchase verification for KSh 500 or earn it for free by promoting your products for 3 consecutive months.</p> -->
+                    </div>
+                </div>
+
+                <div class="faq-item" data-category="account">
+                    <div class="faq-question">
+                        <h3>What are the benefits of being verified?</h3>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <ol>
+                            <li>More trust from buyers.</li>
+                            <li>Verified badge on your profile and listings.</li>
+                            <li>Priority in search results</li>
+                            <li>Better visibility during promotions</li>
+                            <li>Increased chance of closing deals</li>
+                        </ol>
+                        <!-- <p>If you've forgotten your password, go to the login page and click on "Forgot password". Enter the email address associated with your account, and we'll send you a link to reset your password. Make sure to check your spam folder if you don't see the email.</p> -->
+                    </div>
+                </div>
+
+                <div class="faq-section">
+                    <div class="faq-item" data-category="products">
+                        <div class="faq-question">
+                            <h3>Can I save products I like?</h3>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="faq-answer">
+                            <p>Yes. Use the Favorites feature to save posts for later. You can view them anytime from your profile.</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-section">
+                        <div class="faq-item" data-category="account">
+                            <div class="faq-question">
+                                <h3>Is Zaolink better than social media platforms?</h3>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div class="faq-answer">
+                                <p>Yes. Unlike social media, Zaolink is focused on agriculture, with no memes or distractions. It’s built to help serious farmers and buyers trade efficiently.</p>
+                            </div>
+                        </div>
+    
+                        <div class="faq-item" data-category="products">
+                            <div class="faq-question">
+                                <h3>What types of produce can I post?</h3>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div class="faq-answer">
+                            <p>You can post anything farm-related: fruits, vegetables, grains, livestock, eggs, milk, honey, seedlings, etc. Keep it agricultural!</p>
+                            </div>
+                        </div>
+                        
+
+                <div class="faq-item" data-category="products">
+                    <div class="faq-question">
+                        <h3>How do I list a product for sale?</h3>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>To list a product, go to your profile and click on "Add Product". Fill in the product details including title, description, price, and upload clear photos. Your product will be visible to buyers immediately after submission.</p>
+                    </div>
+                </div>
+                
+                <div class="faq-item" data-category="promotion">
+                    <div class="faq-question">
+                        <h3>Can I promote my post later after creating it?</h3>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Yes. You don’t need to choose promotion during posting. You can visit your profile anytime and promote an existing post with just a few clicks.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item" data-category="products">
+                    <div class="faq-question">
+                        <h3>Can I edit or delete my posts?</h3>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Yes! Visit your profile, locate your post, and choose to edit or delete it anytime.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item" data-category="promotion">
+                    <div class="faq-question">
+                        <h3>How do I know if my post is promoted?</h3>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Promoted posts show a “Promoted” badge and appear at the top of the listings. You can also check the promotion status in your profile under each post.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item" data-category="promotiom">
+                    <div class="faq-question">
+                        <h3>What happens when my promotion expires?</h3>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Your post will stay live but will no longer be prioritized. You can renew the promotion anytime to boost visibility again.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item" data-category="payments">
+                    <div class="faq-question">
+                        <h3>Is payment through MPESA safe on Zaolink?</h3>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Yes. We use automated MPESA STK push where available. You’ll receive a prompt directly on your phone for a secure transaction.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item" data-category="payments">
+                    <div class="faq-question">
+                        <h3>What payment methods do you accept?</h3>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>We currently support MPESA payments for product purchases and promotions. When you initiate a payment, you'll receive an STK push notification to your phone to complete the transaction securely.</p>
+                    </div>
+                </div>
+                
+                <div class="faq-item" data-category="promotion">
+                    <div class="faq-question">
+                        <h3>How does product promotion work?</h3>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Promoting your product gives it more visibility on our platform. You can choose between daily, weekly, or monthly promotion plans. Promoted products appear at the top of search results and category pages. Payment is done via MPESA.</p>
+                    </div>
+                </div>
+                
+                <div class="faq-item" data-category="account">
+                    <div class="faq-question">
+                        <h3>Can I post in multiple locations?</h3>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Currently, each post includes one location. If you sell in multiple areas, you can create separate posts for each.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item" data-category="account">
+                    <div class="faq-question">
+                        <h3>Why isn’t my post showing?</h3>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Check that it meets posting guidelines and that your internet connection is stable. Refresh or revisit your profile to see it updated.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item" data-category="products">
+                    <div class="faq-question">
+                        <h3>Can I mark a product as sold?</h3>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Yes. While Zaolink doesn’t auto-remove posts, we encourage users to manually delete or edit posts once products are sold to avoid confusing potential buyers.</p>
+                    </div>
+                </div>
+            </div>
+
+            
+            <div class="faq-item" data-category="promotion">
+                <div class="faq-question">
+                    <h3>How do I feature in a success story?</h3>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="faq-answer">
+                    <p>Contact our team or get noticed through verified status and consistent positive activity. We may reach out or offer paid placements on the homepage.</p>
+                </div>
+            </div>
+        </div>
+                <div class="faq-item" data-category="account">
+                    <div class="faq-question">
+                        <h3>How do I become a verified farmer?</h3>
+                        <i class="fas fa-chevron-down"></i>
+                    </div>
+                    <div class="faq-answer">
+                        <p>Our admin team verifies farmers based on submitted information. Complete your profile with accurate details and upload any relevant certifications. Verification helps build trust with buyers and may qualify you for special features.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="contact-prompt">
+                <p>Didn't find what you were looking for?</p>
+                <a href="contact.html" class="btn btn-primary">Contact Us</a>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2025 Zaolink. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+    <!-- Footer same as other pages -->
+
+    <script src="js/main.js" type="module"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // FAQ accordion
+            document.querySelectorAll('.faq-question').forEach(question => {
+                question.addEventListener('click', () => {
+                    const answer = question.nextElementSibling;
+                    const icon = question.querySelector('i');
+                    
+                    if (answer.style.display === 'block') {
+                        answer.style.display = 'none';
+                        icon.className = 'fas fa-chevron-down';
+                    } else {
+                        answer.style.display = 'block';
+                        icon.className = 'fas fa-chevron-up';
+                    }
+                });
+            });
+            
+            // FAQ category filtering
+            document.querySelectorAll('.faq-categories button').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const category = btn.dataset.category;
+                    
+                    // Update active button
+                    document.querySelectorAll('.faq-categories button').forEach(b => {
+                        b.classList.remove('active');
+                    });
+                    btn.classList.add('active');
+                    
+                    // Show/hide questions
+                    document.querySelectorAll('.faq-item').forEach(item => {
+                        if (category === 'all' || item.dataset.category === category) {
+                            item.style.display = 'block';
+                        } else {
+                            item.style.display = 'none';
+                        }
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>
+
+
+
+
+

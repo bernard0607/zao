@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Message a farmer or buyer on Zaolink">
+    <meta name="keywords" content="agriculture, farmers, products, marketplace, Kenya, MPESA, message farmer, contact seller">
+    <meta property="og:title" content="Zaolink - Send Message">
+    <meta property="og:description" content="Connect directly with farmers and buyers on Zaolink">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://zaolink.com">
+    <title>Send Message - Zaolink</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        .message-form-container {
+            max-width: 600px;
+            margin: 20px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        .message-recipient {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        .recipient-photo {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-right: 15px;
+        }
+        .recipient-info h3 {
+            margin: 0 0 5px 0;
+        }
+        .recipient-info p {
+            margin: 0;
+            color: #666;
+        }
+        .message-form textarea {
+            height: 150px;
+            resize: vertical;
+        }
+        .message-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">
+                    <a href="index.html">
+                        <img src="images/zaolink-logo.png" alt="Zaolink Logo" class="logo-img">
+                        <span class="logo-text">Zaolink</span>
+                    </a>
+                </div>
+                <ul class="nav-links">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="posts.html">Products</a></li>
+                    <li><a href="promotion-details.html">Promotion-Details</a></li>
+                    <li><a href="success-stories.html">Success Stories</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                </ul>
+                <div class="auth-buttons">
+                    <a href="login.html" class="btn btn-outline">Login</a>
+                    <a href="signup.html" class="btn btn-primary">Sign Up</a>
+                </div>
+                <div class="user-menu" style="display: none;">
+                    <span class="user-name">User</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="mobile-menu">
+                    <i class="fas fa-bars"></i>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <div class="page-header">
+                <h1>Send Message</h1>
+                <p>Connect directly with farmers and buyers</p>
+            </div>
+
+            <div id="auth-required-message" style="display: none;" class="alert alert-warning">
+                <i class="fas fa-exclamation-triangle"></i>
+                <p>You need to be logged in to send messages. <a href="login.html" class="btn btn-primary btn-sm">Login</a> or <a href="signup.html" class="btn btn-outline btn-sm">Sign Up</a></p>
+            </div>
+
+            <div id="message-container" class="message-form-container">
+                <div class="loading">Loading recipient information...</div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2025 Zaolink. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/main.js" type="module"></script>
+    <script type="module">
+        import { 
+            db, 
+            auth, 
+            doc, 
+            getDoc, 
+            collection, 
+            addDoc, 
+            serverTimestamp,
+            onAuthStateChanged 
+        } from "./js/firebase.js";
+
+        // Get recipient ID from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const recipientId = urlParams.get("user");
+        
+        // Check authentication state
+        onAuthStateChanged(auth, (user) => {
+            const authButtons = document.querySelector('.auth-buttons');
+            const userMenu = document.querySelector('.user-menu');
+            const authRequiredMessage = document.getElementById('auth-required-message');
+            const messageContainer = document.getElementById('message-container');
+            
+            if (user) {
+                // User is signed in
+                authButtons.style.display = 'none';
+                userMenu.style.display = 'flex';
+                authRequiredMessage.style.display = 'none';
+                
+                // Update user name
+                const userName = document.querySelector('.user-name');
+                userName.textContent = user.displayName || user.email;
+                
+                // Check if trying to message self
+                if (recipientId === user.uid) {
+                    messageContainer.innerHTML = `
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <p>You cannot send a message to yourself.</p>
+                        </div>
+                        <div class="message-actions">
+                            <a href="javascript:history.back()" class="btn btn-outline">Go Back</a>
+                            <a href="posts.html" class="btn btn-primary">Browse Products</a>
+                        </div>
+                    `;
+                } else if (recipientId) {
+                    loadRecipientDetails(recipientId, user.uid);
+                } else {
+                    messageContainer.innerHTML = `
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <p>No recipient specified.</p>
+                        </div>
+                        <div class="message-actions">
+                            <a href="javascript:history.back()" class="btn btn-outline">Go Back</a>
+                            <a href="posts.html" class="btn btn-primary">Browse Products</a>
+                        </div>
+                    `;
+                }
+            } else {
+                // User is not signed in
+                authButtons.style.display = 'flex';
+                userMenu.style.display = 'none';
+                authRequiredMessage.style.display = 'block';
+                messageContainer.innerHTML = `
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <p>Please login to send messages.</p>
+                    </div>
+                `;
+            }
+        });
+       
+        async function loadRecipientDetails(recipientId, senderId) {
+    try {
+        // Get message container first
+        const messageContainer = document.getElementById('message-container');
+        if (!messageContainer) {
+            console.error('Message container not found');
+            return;
+        }
+
+        // Show loading state
+        messageContainer.innerHTML = `
+            <div class="loading">
+                <i class="fas fa-spinner loading-spinner"></i>
+                Loading recipient information...
+            </div>
+        `;
+
+        // Get recipient reference
+        const recipientRef = doc(db, "users", recipientId);
+        const recipientSnap = await getDoc(recipientRef);
+
+        if (recipientSnap.exists()) {
+            const recipient = recipientSnap.data();
+            
+            // Get post reference if available
+            const postId = urlParams.get("post");
+            let postSnap = null;
+            
+            if (postId) {
+                try {
+                    const postRef = doc(db, "posts", postId);
+                    postSnap = await getDoc(postRef);
+                } catch (error) {
+                    console.error('Error fetching post:', error);
+                }
+            }
+
+            messageContainer.innerHTML = `
+                <div class="message-recipient">
+                    <img src="${recipient.profilePhoto || 'images/default-avatar.jpg'}" alt="Profile Picture" class="recipient-photo">
+                    <div class="recipient-info">
+                        <h3>Message to ${recipient.fullName || recipient.email}</h3>
+                        <p>${recipient.location || ''}</p>
+                    </div>
+                </div>
+                <div class="message-preview" id="message-preview" style="display: none;">
+                    <h4>Preview</h4>
+                    <p id="preview-subject"></p>
+                    <p id="preview-message"></p>
+                    <div class="preview-actions">
+                        <button class="btn btn-outline" onclick="clearPreview()">Clear Preview</button>
+                    </div>
+                </div>
+                <form id="message-form" class="message-form">
+                    <div class="form-group">
+                        <label for="subject">Subject</label>
+                        <input type="text" id="subject" name="subject" class="form-control" required placeholder="Enter message subject...">
+                    </div>
+                    <div class="form-group">
+                        <label for="message">Message</label>
+                        <textarea id="message" name="message" class="form-control" required placeholder="Type your message here..." oninput="updatePreview()"></textarea>
+                        <div class="character-counter">0/1000 characters</div>
+                    </div>
+                    <div class="message-actions">
+                        <button class="btn draft-button" onclick="saveDraft()">Save Draft</button>
+                        <button class="btn send-later" onclick="scheduleMessage()">Send Later</button>
+                        <a href="javascript:history.back()" class="btn btn-outline">Cancel</a>
+                        <button type="submit" class="btn btn-primary">Send Message</button>
+                    </div>
+                </form>
+            `;
+
+            // If post exists, auto-fill subject
+            if (postSnap && postSnap.exists()) {
+                const post = postSnap.data();
+                document.getElementById('subject').value = `Regarding ${post.title}`;
+            }
+            
+            // Initialize character counter
+            const message = document.getElementById('message');
+            const counter = message.closest('.form-group').querySelector('.character-counter');
+            message.addEventListener('input', () => {
+                const count = message.value.length;
+                counter.textContent = `${count}/1000 characters`;
+                if (count > 1000) {
+                    counter.style.color = 'var(--danger-color)';
+                } else {
+                    counter.style.color = 'var(--dark-color)';
+                }
+            });
+            
+            // Add event listener to the form
+            document.getElementById('message-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                const subject = document.getElementById('subject').value.trim();
+                const messageText = document.getElementById('message').value.trim();
+                
+                if (!subject || !messageText) {
+                    messageContainer.innerHTML = `
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <p>Please fill in all fields.</p>
+                        </div>
+                        <div class="message-actions">
+                            <a href="javascript:history.back()" class="btn btn-outline">Go Back</a>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                // Show loading state
+                const submitBtn = e.target.querySelector('button[type="submit"]');
+                if (submitBtn) {
+                    const originalText = submitBtn.textContent;
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = `<i class="fas fa-spinner loading-spinner"></i> Sending...`;
+                    
+                    try {
+                        // Check if a conversation already exists
+                        const existingConvQuery = query(
+                            collection(db, "conversations"),
+                            where("participants", "array-contains", senderId),
+                            where("participants", "array-contains", recipientId)
+                        );
+                        const existingConvSnap = await getDocs(existingConvQuery);
+                        
+                        let conversationRef;
+                        if (!existingConvSnap.empty) {
+                            conversationRef = existingConvSnap.docs[0];
+                        } else {
+                            conversationRef = await addDoc(collection(db, "conversations"), {
+                                participants: [senderId, recipientId],
+                                lastMessage: messageText,
+                                lastSenderId: senderId,
+                                updatedAt: serverTimestamp(),
+                                createdAt: serverTimestamp()
+                            });
+                        }
+                        
+                        // Add the message to the conversation
+                        await addDoc(collection(db, "conversations", conversationRef.id, "messages"), {
+                            text: messageText,
+                            subject: subject,
+                            senderId: senderId,
+                            recipientId: recipientId,
+                            read: false,
+                            timestamp: serverTimestamp()
+                        });
+                        
+                        // Update conversation metadata
+                        await updateDoc(conversationRef, {
+                            lastMessage: messageText,
+                            lastSenderId: senderId,
+                            updatedAt: serverTimestamp()
+                        });
+                        
+                        // Show success message
+                        messageContainer.innerHTML = `
+                            <div class="alert alert-success">
+                                <i class="fas fa-check-circle"></i>
+                                <p>Your message has been sent successfully!</p>
+                            </div>
+                            <div class="message-actions">
+                                <a href="chat.html" class="btn btn-primary">Go to Messages</a>
+                                <a href="javascript:history.back()" class="btn btn-outline">Go Back</a>
+                            </div>
+                        `;
+                    } catch (error) {
+                        console.error("Error sending message:", error);
+                        messageContainer.innerHTML = `
+                            <div class="alert alert-danger">
+                                <i class="fas fa-exclamation-circle"></i>
+                                <p>Error sending message: ${error.message}</p>
+                            </div>
+                            <div class="message-actions">
+                                <a href="javascript:history.back()" class="btn btn-outline">Go Back</a>
+                            </div>
+                        `;
+                    } finally {
+                        if (submitBtn) {
+                            submitBtn.disabled = false;
+                            submitBtn.textContent = originalText;
+                        }
+                    }
+                } else {
+                    console.error('Submit button not found');
+                }
+            });
+            
+            // Add keyboard shortcuts
+            document.addEventListener('keydown', (e) => {
+                if (e.ctrlKey && e.key === 'Enter') {
+                    const form = document.getElementById('message-form');
+                    if (form) {
+                        form.submit();
+                    }
+                }
+            });
+        } else {
+            messageContainer.innerHTML = `
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <p>Recipient not found.</p>
+                </div>
+                <div class="message-actions">
+                    <a href="javascript:history.back()" class="btn btn-outline">Go Back</a>
+                </div>
+            `;
+        }
+    } catch (error) {
+        console.error("Error loading recipient details:", error);
+        const messageContainer = document.getElementById('message-container');
+        if (messageContainer) {
+            messageContainer.innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <p>Error loading recipient details: ${error.message}</p>
+                </div>
+                <div class="message-actions">
+                    <a href="javascript:history.back()" class="btn btn-outline">Go Back</a>
+                </div>
+            `;
+        }
+    }
+}
+
+// Helper functions
+function updatePreview() {
+    const subject = document.getElementById('subject').value.trim();
+    const message = document.getElementById('message').value.trim();
+    
+    if (subject && message) {
+        const preview = document.getElementById('message-preview');
+        if (preview) {
+            preview.style.display = 'block';
+            document.getElementById('preview-subject').textContent = subject;
+            document.getElementById('preview-message').textContent = message;
+        }
+    }
+}
+
+function clearPreview() {
+    const subject = document.getElementById('subject');
+    const message = document.getElementById('message');
+    const preview = document.getElementById('message-preview');
+    
+    if (subject) subject.value = '';
+    if (message) message.value = '';
+    if (preview) preview.style.display = 'none';
+}
+
+function saveDraft() {
+    const subject = document.getElementById('subject')?.value.trim() || '';
+    const message = document.getElementById('message')?.value.trim() || '';
+    
+    if (!subject || !message) {
+        alert('Please fill in both subject and message before saving draft');
+        return;
+    }
+
+    // Save draft to localStorage
+    const draft = {
+        subject,
+        message,
+        timestamp: new Date().toISOString()
+    };
+    
+    const drafts = JSON.parse(localStorage.getItem('zaolink_drafts') || '[]');
+    drafts.push(draft);
+    localStorage.setItem('zaolink_drafts', JSON.stringify(drafts));
+    
+    alert('Draft saved successfully! You can find it in your drafts.');
+}
+
+function scheduleMessage() {
+    const subject = document.getElementById('subject')?.value.trim() || '';
+    const message = document.getElementById('message')?.value.trim() || '';
+    
+    if (!subject || !message) {
+        alert('Please fill in both subject and message before scheduling');
+        return;
+    }
+
+    // Create modal for scheduling
+    const modal = document.createElement('div');
+    modal.className = 'modal';
+    modal.style.cssText = `
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.5);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+    `;
+    
+    const today = new Date().toISOString().split('T')[0];
+    const now = new Date();
+    const timeString = now.getHours().toString().padStart(2, '0') + ':' + 
+                      now.getMinutes().toString().padStart(2, '0');
+    
+    modal.innerHTML = `
+        <div class="modal-content" style="
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+        ">
+            <h3>Schedule Message</h3>
+            <div class="form-group" style="margin: 15px 0;">
+                <label for="schedule-date" style="display: block; margin-bottom: 5px;">Date</label>
+                <input type="date" id="schedule-date" class="form-control" min="${today}" value="${today}" style="width: 100%; padding: 8px;">
+            </div>
+            <div class="form-group" style="margin: 15px 0 25px;">
+                <label for="schedule-time" style="display: block; margin-bottom: 5px;">Time</label>
+                <input type="time" id="schedule-time" class="form-control" value="${timeString}" style="width: 100%; padding: 8px;">
+            </div>
+            <div class="modal-actions" style="display: flex; justify-content: flex-end; gap: 10px;">
+                <button class="btn btn-outline" onclick="this.closest('.modal').remove()">Cancel</button>
+                <button class="btn btn-primary" onclick="confirmSchedule()">Schedule</button>
+            </div>
+        </div>
+    `;
+    
+    document.body.appendChild(modal);
+}
+
+function confirmSchedule() {
+    const date = document.getElementById('schedule-date')?.value;
+    const time = document.getElementById('schedule-time')?.value;
+    const subject = document.getElementById('subject')?.value.trim() || '';
+    const message = document.getElementById('message')?.value.trim() || '';
+    
+    if (!date || !time) {
+        alert('Please select both date and time');
+        return;
+    }
+
+    // Save scheduled message
+    const scheduled = {
+        subject,
+        message,
+        scheduleTime: new Date(`${date}T${time}`).toISOString(),
+        timestamp: new Date().toISOString()
+    };
+    
+    const scheduledMessages = JSON.parse(localStorage.getItem('zaolink_scheduled') || '[]');
+    scheduledMessages.push(scheduled);
+    localStorage.setItem('zaolink_scheduled', JSON.stringify(scheduledMessages));
+    
+    // Remove the modal
+    const modal = document.querySelector('.modal');
+    if (modal) modal.remove();
+    
+    alert('Message scheduled successfully!');
+}
+    </script>
+</body>
+</html>

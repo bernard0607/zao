@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Zaolink - Farmer Profile">
+    <meta name="keywords" content="agriculture, farmers, products, marketplace, Kenya, MPESA">
+    <meta property="og:title" content="Zaolink - Farmer Profile">
+    <meta property="og:description" content="View comprehensive details about a farmer and their listings.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://zaolink.com">
+    <title>Farmer Profile - Zaolink</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/favorite-buttons.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">
+                    <a href="index.html">
+                        <img src="images/zaolink-logo.png" alt="Zaolink Logo" class="logo-img">
+                        <span class="logo-text">Zaolink</span>
+                    </a>
+                </div>
+                <ul class="nav-links">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="posts.html" class="active">Products</a></li>
+                    <li><a href="promotion-details.html">Promotion-Details</a></li>
+                    <li><a href="success-stories.html">Success Stories</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                </ul>
+                <div class="auth-buttons">
+                    <a href="login.html" class="btn btn-outline">Login</a>
+                    <a href="signup.html" class="btn btn-primary">Sign Up</a>
+                </div>
+                <div class="user-menu" style="display: none;">
+                    <span class="user-name">User</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="mobile-menu">
+                    <i class="fas fa-bars"></i>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="farmer-profile">
+            <div class="container">
+                <a href="posts.html" class="btn btn-outline">← Back to Products</a>
+                <div id="farmer-container">
+                    <div class="loading">Loading farmer profile...</div>
+                </div>
+                <h2>Farmer's Listings</h2>
+                <div id="farmer-posts-container" class="posts-grid">
+                    <div class="loading">Loading farmer's products...</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 Zaolink. All rights reserved.</p>
+        </div>
+    </footer>
+    
+    <script src="js/main.js" type="module"></script>
+    <script type="module">
+        import { 
+            db, 
+            doc, 
+            getDoc, 
+            collection, 
+            query, 
+            where, 
+            getDocs, 
+            orderBy, 
+            auth, 
+            onAuthStateChanged,
+            updateDoc,
+            setDoc,
+            serverTimestamp
+        } from "./js/firebase.js";
+        
+        // Global variables
+        let currentUser = null;
+        
+        // Set up auth state listener
+        onAuthStateChanged(auth, (user) => {
+            const authButtons = document.querySelector('.auth-buttons');
+            const userMenu = document.querySelector('.user-menu');
+            
+            if (user) {
+                // User is signed in
+                currentUser = user;
+                authButtons.style.display = 'none';
+                userMenu.style.display = 'flex';
+                
+                // Update user name
+                const userName = document.querySelector('.user-name');
+                userName.textContent = user.displayName || user.email;
+                
+                // Add dropdown menu behavior
+                userMenu.addEventListener('click', toggleUserDropdown);
+                
+                // Check favorites for loaded posts
+                checkFavorites();
+            } else {
+                // User is signed out
+                currentUser = null;
+                authButtons.style.display = 'flex';
+                userMenu.style.display = 'none';
+            }
+        });
+        
+        function toggleUserDropdown() {
+            // Check if dropdown already exists
+            let dropdown = document.querySelector('.user-dropdown');
+            
+            if (dropdown) {
+                dropdown.remove();
+                return;
+            }
+            
+            // Create dropdown
+            dropdown = document.createElement('div');
+            dropdown.className = 'user-dropdown';
+            dropdown.innerHTML = `
+                <a href="user-profile.html"><i class="fas fa-user"></i> Profile</a>
+                <a href="settings.html"><i class="fas fa-cog"></i> Settings</a>
+                <a href="#" id="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            `;
+            
+            document.querySelector('.user-menu').appendChild(dropdown);
+            
+            // Add logout functionality
+            document.getElementById('logout-btn').addEventListener('click', async (e) => {
+                e.preventDefault();
+                try {
+                    await auth.signOut();
+                    window.location.href = 'index.html';
+                } catch (error) {
+                    console.error('Error signing out:', error);
+                }
+            });
+            
+            // Close when clicking outside
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.user-menu') && document.querySelector('.user-dropdown')) {
+                    document.querySelector('.user-dropdown').remove();
+                }
+            }, { once: true });
+        }
+
+        // Get farmer ID from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const farmerId = urlParams.get("user");
+
+        if (farmerId) {
+            async function fetchFarmerProfile() {
+                try {
+                    const farmerRef = doc(db, "users", farmerId);
+                    const farmerSnap = await getDoc(farmerRef);
+
+                    if (farmerSnap.exists()) {
+                        const farmer = farmerSnap.data();
+                        document.getElementById("farmer-container").innerHTML = `
+                            <div class="farmer-info">
+                                <img src="${farmer.profilePhoto || 'images/default-profile.jpg'}" alt="Profile Picture" class="farmer-photo">
+                                <h2>${farmer.fullName}</h2>
+                                <p><strong>Email:</strong> ${farmer.email}</p>
+                                <p><strong>Phone:</strong> ${farmer.phoneNumber}</p>
+                                <p><strong>Location:</strong> ${farmer.location}</p>
+                                <p><strong>Bio:</strong> ${farmer.bio || 'No bio available.'}</p>
+                                <a href="message.html?user=${farmerId}" class="btn btn-primary">Message</a>
+                            </div>
+                        `;
+                        fetchFarmerPosts(farmerId);
+                    } else {
+                        document.getElementById("farmer-container").innerHTML = "<p>Farmer profile not found.</p>";
+                    }
+                } catch (error) {
+                    console.error("Error fetching farmer profile:", error);
+                    document.getElementById("farmer-container").innerHTML = "<p>Error loading farmer profile.</p>";
+                }
+            }
+
+            async function fetchFarmerPosts(farmerId) {
+                try {
+                    const postsQuery = query(
+                        collection(db, "posts"), 
+                        where("userId", "==", farmerId),
+                        orderBy("createdAt", "desc")
+                    );
+                    const querySnapshot = await getDocs(postsQuery);
+                    const postsContainer = document.getElementById("farmer-posts-container");
+                    
+                    postsContainer.innerHTML = querySnapshot.empty ? "<p>No products found.</p>" : "";
+                    
+                    querySnapshot.forEach((doc) => {
+                        const post = doc.data();
+                        post.id = doc.id; // Add the document ID to the post object
+                        
+                        const postElement = document.createElement("div");
+                        postElement.className = "post-card";
+                        postElement.onclick = (e) => {
+                            // Don't navigate if user clicked on favorite button
+                            if (!e.target.closest('.favorite-btn')) {
+                                window.location.href = `post-detail.html?id=${post.id}`;
+                            }
+                        };
+                        
+                        // Create the promotion badge if applicable
+                        let promotionBadge = '';
+                        if (post.promotion && post.promotion.type !== 'none') {
+                            const promotionType = post.promotion.type;
+                            const badgeClass = `${promotionType}-promo`;
+                            const badgeText = promotionType.charAt(0).toUpperCase() + promotionType.slice(1);
+                            promotionBadge = `<div class="post-card-promoted ${badgeClass}">${badgeText}</div>`;
+                        }
+                        
+                        postElement.innerHTML = `
+                            <div class="post-card-img">
+                                <img src="${post.imageUrl || 'images/default-product.jpg'}" alt="${post.title}" onerror="this.src='images/default-product.jpg'">
+                                <button class="favorite-btn" data-id="${post.id}" title="Add to favorites">
+                                    <i class="far fa-heart"></i>
+                                </button>
+                                ${promotionBadge}
+                            </div>
+                            <div class="post-card-content">
+                                <h3 class="post-card-title">${post.title}</h3>
+                                <p class="post-card-price">KSh ${post.price?.toLocaleString() || 'Negotiable'}</p>
+                                <p class="post-card-location"><i class="fas fa-map-marker-alt"></i> ${post.location}</p>
+                                <p class="post-card-description">${post.description?.substring(0, 80)}${post.description?.length > 80 ? '...' : ''}</p>
+                            </div>
+                        `;
+                        
+                        postsContainer.appendChild(postElement);
+                    });
+                    
+                    // Add favorite functionality to buttons after they're added to the DOM
+                    addFavoriteButtonListeners();
+                    // Check if any of the posts are in the user's favorites
+                    checkFavorites();
+
+                } catch (error) {
+                    console.error("Error fetching farmer's products:", error);
+                    document.getElementById("farmer-posts-container").innerHTML = "<p>Error loading farmer's products.</p>";
+                }
+            }
+            
+            // Function to add click event listeners to favorite buttons
+            function addFavoriteButtonListeners() {
+                const favoriteButtons = document.querySelectorAll('.favorite-btn');
+                favoriteButtons.forEach(button => {
+                    button.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        if (!auth.currentUser) {
+                            alert('Please log in to add favorites');
+                            return;
+                        }
+                        const postId = this.getAttribute('data-id');
+                        toggleFavorite(postId, this);
+                    });
+                });
+            }
+            
+            // Function to toggle favorite status for a post
+            async function toggleFavorite(postId, button) {
+                if (!auth.currentUser) return;
+                
+                try {
+                    const userRef = doc(db, 'users', auth.currentUser.uid);
+                    const userSnap = await getDoc(userRef);
+                    
+                    if (!userSnap.exists()) {
+                        // Create user document if it doesn't exist
+                        await setDoc(userRef, {
+                            favorites: [],
+                            email: auth.currentUser.email,
+                            createdAt: serverTimestamp()
+                        }, { merge: true });
+                    }
+                    
+                    const userData = userSnap.exists() ? userSnap.data() : { favorites: [] };
+                    const favorites = userData.favorites || [];
+                    const icon = button.querySelector('i');
+                    
+                    if (favorites.includes(postId)) {
+                        // Remove from favorites
+                        await updateDoc(userRef, {
+                            favorites: favorites.filter(id => id !== postId)
+                        });
+                        
+                        icon.classList.remove('fas');
+                        icon.classList.add('far');
+                        button.classList.remove('active');
+                        button.title = 'Add to favorites';
+                    } else {
+                        // Add to favorites
+                        await updateDoc(userRef, {
+                            favorites: [...favorites, postId]
+                        });
+                        
+                        icon.classList.remove('far');
+                        icon.classList.add('fas'); 
+                        button.classList.add('active');
+                        button.title = 'Remove from favorites';
+                    }
+                } catch (error) {
+                    console.error('Error toggling favorite:', error);
+                }
+            }
+            
+            // Check if posts are in favorites
+            async function checkFavorites() {
+                // Only check favorites if logged in
+                if (!auth.currentUser) return;
+                
+                try {
+                    const userRef = doc(db, 'users', auth.currentUser.uid);
+                    const userSnap = await getDoc(userRef);
+                    
+                    if (userSnap.exists()) {
+                        const userData = userSnap.data();
+                        const favorites = userData.favorites || [];
+                        
+                        // Update UI for each favorite
+                        favorites.forEach(favoriteId => {
+                            const favoriteButtons = document.querySelectorAll(`.favorite-btn[data-id="${favoriteId}"]`);
+                            favoriteButtons.forEach(favoriteBtn => {
+                                const icon = favoriteBtn.querySelector('i');
+                                icon.classList.remove('far');
+                                icon.classList.add('fas');
+                                favoriteBtn.classList.add('active');
+                                favoriteBtn.title = 'Remove from favorites';
+                            });
+                        });
+                    }
+                } catch (error) {
+                    console.error('Error checking favorites:', error);
+                }
+            }
+
+            fetchFarmerProfile();
+        } else {
+            document.getElementById("farmer-container").innerHTML = "<p>Invalid farmer ID.</p>";
+        }
+    </script>
+
+</body>
+</html>

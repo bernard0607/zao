@@ -1,0 +1,430 @@
+
+
+
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Zaolink - View product details and connect with farmers">
+    <meta name="keywords" content="agriculture, farmers, products, marketplace, Kenya, MPESA">
+    <meta property="og:title" content="Zaolink - Product Details">
+    <meta property="og:description" content="Detailed view of agricultural products listed on Zaolink">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://zaolink.com">
+    <title>Product Details - Zaolink</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/post-detail.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">
+                    <a href="index.html">
+                        <img src="images/zaolink-logo.png" alt="Zaolink Logo" class="logo-img">
+                        <span class="logo-text">Zaolink</span>
+                    </a>
+                </div>
+                <ul class="nav-links">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="posts.html" class="active">Products</a></li>
+                    <li><a href="promotion-details.html">Promotion-Details</a></li>
+                    <li><a href="success-stories.html">Success Stories</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                </ul>
+                <div class="auth-buttons">
+                    <a href="login.html" class="btn btn-outline">Login</a>
+                    <a href="signup.html" class="btn btn-primary">Sign Up</a>
+                </div>
+                <div class="user-menu" style="display: none;">
+                    <span class="user-name">User</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="mobile-menu">
+                    <i class="fas fa-bars"></i>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="product-details">
+            <div class="container">
+                <a href="posts.html" class="btn btn-outline">← Back to Products</a>
+                <div id="product-container">
+                    <div class="loading">Loading product details...</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 Zaolink. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script type="module">
+        // Import from firebase.js
+        import { 
+            db, 
+            auth, 
+            doc, 
+            getDoc, 
+            updateDoc, 
+            serverTimestamp, 
+            onAuthStateChanged,
+            addDoc, 
+            collection,
+            setDoc,
+            arrayUnion,
+            arrayRemove,
+            signOut
+        } from './js/firebase.js';
+        
+        // Initialize variables
+        let currentPost = null;
+        let currentOwner = null;
+        let currentUser = null;
+        
+        // Get post ID from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const postId = urlParams.get('id');
+
+        // Variables are already declared above
+
+        // Set up auth state listener
+        onAuthStateChanged(auth, (user) => {
+            const authButtons = document.querySelector('.auth-buttons');
+            const userMenu = document.querySelector('.user-menu');
+            
+            if (user) {
+                // User is signed in
+                currentUser = user;
+                authButtons.style.display = 'none';
+                userMenu.style.display = 'flex';
+                
+                // Update user name
+                const userName = document.querySelector('.user-name');
+                userName.textContent = user.displayName || user.email;
+                
+                // Update favorite button state if post details are loaded
+                if (currentPost) {
+                    updateFavoriteButtonState();
+                }
+                
+                // Add dropdown menu behavior
+                userMenu.addEventListener('click', toggleUserDropdown);
+            } else {
+                // User is signed out
+                currentUser = null;
+                authButtons.style.display = 'flex';
+                userMenu.style.display = 'none';
+            }
+        });
+
+        function toggleUserDropdown() {
+            // Check if dropdown already exists
+            let dropdown = document.querySelector('.user-dropdown');
+            
+            if (dropdown) {
+                dropdown.remove();
+                return;
+            }
+            
+            // Create dropdown
+            dropdown = document.createElement('div');
+            dropdown.className = 'user-dropdown';
+            dropdown.innerHTML = `
+                <a href="user-profile.html"><i class="fas fa-user"></i> Profile</a>
+                <a href="settings.html"><i class="fas fa-cog"></i> Settings</a>
+                <a href="#" id="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            `;
+            
+            document.querySelector('.user-menu').appendChild(dropdown);
+            
+            // Add logout functionality
+            document.getElementById('logout-btn').addEventListener('click', async (e) => {
+                e.preventDefault();
+                try {
+                    await auth.signOut();
+                    window.location.href = 'index.html';
+                } catch (error) {
+                    alert('Error signing out. Please try again.');
+                }
+            });
+            
+            // Close when clicking outside
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.user-menu') && document.querySelector('.user-dropdown')) {
+                    document.querySelector('.user-dropdown').remove();
+                }
+            }, { once: true });
+        }
+
+        if (postId) {
+            fetchPostDetails();
+        } else {
+            document.getElementById("product-container").innerHTML = `
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <p>Invalid product ID. No product specified.</p>
+                </div>
+                <div class="product-actions">
+                    <a href="posts.html" class="btn btn-primary">Browse Products</a>
+                </div>
+            `;
+        }
+
+        async function fetchPostDetails() {
+            try {
+                const postRef = doc(db, "posts", postId);
+                const postSnap = await getDoc(postRef);
+                
+                if (postSnap.exists()) {
+                    const post = postSnap.data();
+                    currentPost = { id: postId, ...post };
+
+                    // Fetch post owner details
+                    const ownerRef = doc(db, "users", post.userId);
+                    const ownerSnap = await getDoc(ownerRef);
+                    currentOwner = ownerSnap.exists() ? { userId: post.userId, ...ownerSnap.data() } : null;
+
+                    // Format date
+                    const postedDate = post.createdAt ? new Date(post.createdAt.seconds * 1000).toLocaleDateString() : 'Unknown date';
+                    
+                    // Construct promoted badge if applicable
+                    let promotionBadge = '';
+                    if (post.promotion?.paid && post.promotion.expiresAt) {
+                        const expiryDate = new Date(post.promotion.expiresAt.seconds * 1000);
+                        if (expiryDate > new Date()) {
+                            const badgeType = post.promotion.type || 'default';
+                            let badgeClass = '';
+                            let badgeText = '';
+                            
+                            switch(badgeType) {
+                                case 'daily':
+                                    badgeClass = 'daily-promo';
+                                    badgeText = 'DAILY PROMO';
+                                    break;
+                                case 'weekly':
+                                    badgeClass = 'weekly-promo';
+                                    badgeText = 'MOST POPULAR';
+                                    break;
+                                case 'monthly':
+                                    badgeClass = 'monthly-promo';
+                                    badgeText = 'PREMIUM LISTING';
+                                    break;
+                                default:
+                                    badgeClass = 'promoted';
+                                    badgeText = 'PROMOTED';
+                            }
+                            
+                            promotionBadge = `<div class="promotion-badge ${badgeClass}">${badgeText}</div>`;
+                        }
+                    }
+
+                    // Add verified badge for owner if applicable
+                    let verifiedBadge = '';
+                    if (currentOwner && currentOwner.verified) {
+                        verifiedBadge = `
+                            <span class="verified-badge" title="This seller has been verified by Zaolink">
+                                <i class="fas fa-check-circle"></i> TRUSTED FARMER
+                            </span>
+                        `;
+                    }
+
+                    document.getElementById("product-container").innerHTML = `
+                        <div class="post-content">
+                            <div class="post-image-container">
+                                <img src="${post.imageUrl || 'images/default-product.jpg'}" alt="${post.title}" class="post-image" onerror="this.src='images/default-product.jpg'">
+                                ${promotionBadge}
+                                <button id="favorite-btn" class="favorite-btn" title="Add to favorites">
+                                    <i class="far fa-heart"></i>
+                                </button>
+                            </div>
+                            
+                            <div class="post-details">
+                                <h2>${post.title}</h2>
+                                <div class="post-meta">
+                                    <span class="post-date"><i class="far fa-calendar-alt"></i> Posted on ${postedDate}</span>
+                                    <span class="post-location"><i class="fas fa-map-marker-alt"></i> ${post.location}</span>
+                                </div>
+                                <div class="post-price">KSh ${post.price?.toLocaleString() || 'Negotiable'}</div>
+                                
+                                <div class="post-description">
+                                    <h3>Description</h3>
+                                    <p>${post.description || 'No description provided.'}</p>
+                                </div>
+                                
+                                ${currentOwner ? `
+                                <div class="owner-info">
+                                    <h3>Seller Information</h3>
+                                    <div class="owner-profile">
+                                        <img src="${currentOwner.profilePhoto || 'images/default-profile.jpg'}" alt="${currentOwner.fullName || 'Seller'}" class="owner-photo" onerror="this.src='images/default-profile.jpg'">
+                                        <div class="owner-details">
+                                            <h4>${currentOwner.fullName || currentOwner.email}</h4>
+                                            ${verifiedBadge}
+                                            <p><i class="fas fa-phone"></i> ${currentOwner.phoneNumber || 'No phone number available'}</p>
+                                            <p><i class="fas fa-map-marker-alt"></i> ${currentOwner.location || 'Location not specified'}</p>
+                                        </div>
+                                    </div>
+                                    <div class="owner-actions">
+                                        <a href="message.html?user=${currentOwner.userId}" class="btn btn-primary">
+                                            <i class="fas fa-envelope"></i> Message Seller
+                                        </a>
+                                        <a href="farmer-profile.html?user=${currentOwner.userId}" class="btn btn-outline">
+                                            <i class="fas fa-user"></i> View Profile
+                                        </a>
+                                    </div>
+                                </div>
+                                ` : `
+                                <div class="alert alert-info">
+                                    <i class="fas fa-info-circle"></i>
+                                    <p>Seller information is not available for this product.</p>
+                                </div>
+                                `}
+                            </div>
+                        </div>
+                    `;
+                    
+                    // Add favorite button functionality
+                    const favoriteBtn = document.getElementById('favorite-btn');
+                    if (favoriteBtn) {
+                        favoriteBtn.addEventListener('click', toggleFavorite);
+                        updateFavoriteButtonState();
+                    }
+                } else {
+                    document.getElementById("product-container").innerHTML = `
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <p>The product you're looking for doesn't exist or has been removed.</p>
+                        </div>
+                        <div class="product-actions">
+                            <a href="posts.html" class="btn btn-primary">Browse Products</a>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                // console.error("Error fetching product details:", error);
+                document.getElementById("product-container").innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <p>Sorry, we couldn't load the product details. Please try again later.</p>
+                    </div>
+                    <div class="product-actions">
+                        <a href="javascript:location.reload()" class="btn btn-outline">Try Again</a>
+                        <a href="posts.html" class="btn btn-primary">Browse Products</a>
+                    </div>
+                `;
+            }
+        }
+
+        // Handle favorites functionality
+        async function toggleFavorite() {
+            if (!currentUser) {
+                alert('Please log in to add products to your favorites.');
+                return;
+            }
+            
+            if (!currentPost) return;
+            
+            const favoriteBtn = document.getElementById('favorite-btn');
+            const icon = favoriteBtn.querySelector('i');
+            const isFavorite = icon.classList.contains('fas');
+            
+            try {
+                const userRef = doc(db, 'users', currentUser.uid);
+                const userSnap = await getDoc(userRef);
+                
+                if (!userSnap.exists()) {
+                    // console.error('User document does not exist');
+                    alert('Error: User profile not found. Please try again later.');
+                    return;
+                }
+                
+                // Get current user data and ensure favorites field exists
+                const userData = userSnap.data();
+                let favorites = userData.favorites || [];
+                
+                if (isFavorite) {
+                    // Remove from favorites
+                    favorites = favorites.filter(id => id !== currentPost.id);
+                    await updateDoc(userRef, { favorites: favorites });
+                    
+                    icon.classList.remove('fas');
+                    icon.classList.add('far');
+                    favoriteBtn.classList.remove('active');
+                    favoriteBtn.title = 'Add to favorites';
+                } else {
+                    // Add to favorites if not already there
+                    if (!favorites.includes(currentPost.id)) {
+                        favorites.push(currentPost.id);
+                        await updateDoc(userRef, { favorites: favorites });
+                    }
+                    
+                    icon.classList.remove('far');
+                    icon.classList.add('fas');
+                    favoriteBtn.classList.add('active');
+                    favoriteBtn.title = 'Remove from favorites';
+                }
+                
+                // Also update favorites in the posts-page favorites container if it exists
+                if (window.updateFavoritesUI) {
+                    window.updateFavoritesUI();
+                }
+            } catch (error) {
+                // console.error('Error updating favorites:', error);
+                alert('Error updating favorites. Please try again.');
+            }
+        }
+
+        // Update favorite button state based on user's favorites
+        async function updateFavoriteButtonState() {
+            if (!currentUser || !currentPost) return;
+            
+            try {
+                const userRef = doc(db, 'users', currentUser.uid);
+                const userSnap = await getDoc(userRef);
+                
+                if (userSnap.exists()) {
+                    const userData = userSnap.data();
+                    const favorites = userData.favorites || [];
+                    const favoriteBtn = document.getElementById('favorite-btn');
+                    
+                    if (favoriteBtn) {
+                        const icon = favoriteBtn.querySelector('i');
+                        
+                        if (favorites.includes(currentPost.id)) {
+                            icon.classList.remove('far');
+                            icon.classList.add('fas');
+                            favoriteBtn.classList.add('active');
+                            favoriteBtn.title = 'Remove from favorites';
+                        } else {
+                            icon.classList.remove('fas');
+                            icon.classList.add('far');
+                            favoriteBtn.classList.remove('active');
+                            favoriteBtn.title = 'Add to favorites';
+                        }
+                    }
+                } else {
+                    // If the user document doesn't exist, create it with empty favorites
+                    try {
+                        await setDoc(doc(db, 'users', currentUser.uid), {
+                            favorites: [],
+                            // Add any other default fields needed
+                            email: currentUser.email,
+                            createdAt: serverTimestamp()
+                        }, { merge: true });
+                    } catch (setDocError) {
+                        // console.error('Error creating user document:', setDocError);
+                    }
+                }
+            } catch (error) {
+                // console.error('Error checking favorite status:', error);
+            }
+        }
+    </script>
+
+</body>
+</html>

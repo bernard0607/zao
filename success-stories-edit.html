@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Edit success story - Zaolink Admin">
+    <meta name="keywords" content="success story, farmer success, agricultural success, Zaolink admin, edit success story">
+    <title>Edit Success Story - Zaolink Admin</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Include CKEditor for rich text editing -->
+    <script src="https://cdn.ckeditor.com/ckeditor5/27.1.0/classic/ckeditor.js"></script>
+</head>
+<body class="admin-dashboard">
+    <!-- Emergency close button -->
+    <button id="emergency-close-btn" style="position: fixed; top: 10px; right: 10px; z-index: 10000; background: #ff3860; color: white; border: none; border-radius: 4px; padding: 8px 15px; cursor: pointer; font-weight: bold; box-shadow: 0 2px 8px rgba(0,0,0,0.3); display: none;" onclick="closeAllModals()">Close Stuck Popup</button>
+    
+    <!-- Modal cleanup script -->
+    <script>
+        // Function to close all modals and clean up any modal-related elements
+        function closeAllModals() {
+            // Hide all modals
+            const modals = document.querySelectorAll('.modal');
+            modals.forEach(modal => {
+                modal.style.display = 'none';
+            });
+            
+            // Remove any modal backdrops
+            const backdrops = document.querySelectorAll('.modal-backdrop');
+            backdrops.forEach(backdrop => {
+                if (backdrop.parentNode) {
+                    backdrop.parentNode.removeChild(backdrop);
+                }
+            });
+            
+            // Reset body styles
+            document.body.style.overflow = '';
+            document.body.classList.remove('modal-open');
+            
+            // Hide emergency button
+            document.getElementById('emergency-close-btn').style.display = 'none';
+            
+            console.log('All modals have been closed');
+        }
+        
+        // Auto-close modals on page load
+        window.addEventListener('load', closeAllModals);
+        
+        // Set timer to show emergency button if a modal stays open too long
+        setTimeout(() => {
+            const anyModalVisible = Array.from(document.querySelectorAll('.modal'))
+                .some(modal => modal.style.display === 'flex' || modal.style.display === 'block');
+                
+            if (anyModalVisible) {
+                document.getElementById('emergency-close-btn').style.display = 'block';
+            }
+        }, 10000); // Show after 10 seconds if a modal is stuck
+    </script>
+    <aside class="admin-sidebar">
+        <div class="admin-sidebar-header">
+            <h2>Zaolink Admin</h2>
+        </div>
+        <nav class="admin-sidebar-nav">
+            <ul>
+                <li><a href="admin.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                <li><a href="admin-promotion-management.html"><i class="fas fa-bullhorn"></i> Promotions</a></li>
+                <li><a href="blog-admin.html"><i class="fas fa-blog"></i> Blog Posts</a></li>
+                <li><a href="ad-management.html"><i class="fas fa-ad"></i> Ad Management</a></li>
+                <li><a href="user-management-admin.html"><i class="fas fa-users"></i> Users</a></li>
+                <li><a href="success-stories-admin.html" class="active"><i class="fas fa-star"></i> Success Stories</a></li>
+                <li><a href="index.html"><i class="fas fa-globe"></i> View Site</a></li>
+                <li><a href="#" id="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </nav>
+    </aside>
+    <!-- Sidebar same as other admin pages -->
+    
+    <main class="admin-main">
+        <div class="admin-header">
+            <h1 id="page-title">New Success Story</h1>
+            <div>
+                <button id="save-draft" class="btn btn-outline">Save Draft</button>
+                <button id="publish-post" class="btn btn-primary">Publish</button>
+            </div>
+        </div>
+        
+        <div class="admin-card">
+            <form id="story-form">
+                <div class="form-group">
+                    <label for="story-title">Title*</label>
+                    <input type="text" id="story-title" required>
+                </div>
+                <div class="form-group">
+                    <label for="story-author">Author*</label>
+                    <input type="text" id="story-author" required>
+                </div>
+                <div class="form-group">
+                    <label for="story-content">Content*</label>
+                    <textarea id="story-content" rows="15" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="story-image">Featured Image</label>
+                    <div class="image-uploader">
+                        <div class="image-preview" id="image-preview">
+                            <div class="upload-placeholder">
+                                <i class="fas fa-image"></i>
+                                <span>Click to upload image</span>
+                            </div>
+                        </div>
+                        <input type="file" id="story-image" accept="image/*" style="display: none;">
+                    </div>
+                </div>
+                <div class="form-check">
+                    <input type="checkbox" id="story-featured">
+                    <label for="story-featured">Feature this story</label>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script src="js/main.js" type="module"></script>
+    <script src="js/firebase.js" type="module"></script>
+    <script src="js/auth.js" type="module"></script>
+    <script src="js/admin.js" type="module"></script>
+    <script type="module">
+        import { 
+            getDoc, 
+            doc, 
+            db, 
+            updateDoc, 
+            addDoc, 
+            collection, 
+            serverTimestamp,
+            storage, 
+            ref, 
+            uploadBytes, 
+            getDownloadURL,
+            deleteObject
+        } from './js/firebase.js';
+        import { auth, logout } from './js/auth.js';
+        import { verifyAdmin } from './js/admin.js';
+        
+        let editor;
+        let currentPostId = null;
+        let featuredImageFile = null;
+        
+        // Show alert message
+        function showAlert(message, type = 'info') {
+            // Remove any existing alerts
+            const existingAlert = document.querySelector('.alert');
+            if (existingAlert) {
+                existingAlert.remove();
+            }
+            
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+            alertDiv.role = 'alert';
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            `;
+            
+            // Insert after the header
+            const header = document.querySelector('.admin-header');
+            if (header && header.nextSibling) {
+                header.parentNode.insertBefore(alertDiv, header.nextSibling);
+            } else {
+                document.body.insertBefore(alertDiv, document.body.firstChild);
+            }
+            
+            // Auto-hide after 5 seconds
+            setTimeout(() => {
+                alertDiv.classList.remove('show');
+                setTimeout(() => alertDiv.remove(), 150);
+            }, 5000);
+        }
+
+        // Initialize the page
+        async function initPage() {
+            try {
+                await verifyAdmin();
+                
+                // Initialize CKEditor
+                try {
+                    editor = await ClassicEditor.create(document.querySelector('#story-content'), {
+                        toolbar: {
+                            items: [
+                                'heading', '|',
+                                'bold', 'italic', 'link', 'bulletedList', 'numberedList', '|',
+                                'indent', 'outdent', '|',
+                                'blockQuote', 'insertTable', 'undo', 'redo'
+                            ]
+                        },
+                        placeholder: 'Write your success story here...'
+                    });
+                } catch (error) {
+                    console.error('Failed to initialize editor:', error);
+                    throw new Error('Could not initialize the editor. Please refresh the page.');
+                }
+                
+                // Check if editing existing post
+                const urlParams = new URLSearchParams(window.location.search);
+                currentPostId = urlParams.get('id');
+                
+                if (currentPostId) {
+                    document.getElementById('page-title').textContent = 'Edit Success Story';
+                    await loadPostData(currentPostId);
+                }
+                
+                // Set up event listeners
+                setupEventListeners();
+                
+            } catch (error) {
+                console.error('Initialization error:', error);
+                showAlert(`Initialization failed: ${error.message || 'Unknown error'}`, 'danger');
+            }
+        }
+        
+        // Set up event listeners
+        function setupEventListeners() {
+            // Image upload handling
+            const imageInput = document.getElementById('story-image');
+            const imagePreview = document.getElementById('image-preview');
+            
+            imageInput.addEventListener('change', handleImageUpload);
+            imagePreview.addEventListener('click', () => imageInput.click());
+            
+            // Form submission
+            const storyForm = document.getElementById('story-form');
+            storyForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const status = e.submitter?.id === 'publish-post' ? 'published' : 'draft';
+                savePost(status);
+            });
+            
+            // Save buttons
+            document.getElementById('save-draft').addEventListener('click', (e) => {
+                e.preventDefault();
+                savePost('draft');
+            });
+            
+            document.getElementById('publish-post').addEventListener('click', (e) => {
+                e.preventDefault();
+                savePost('published');
+            });
+            
+            // Logout
+            document.getElementById('logout-btn').addEventListener('click', async (e) => {
+                e.preventDefault();
+                if (confirm('Are you sure you want to logout?')) {
+                    try {
+                        await logout();
+                        window.location.href = 'login.html';
+                    } catch (error) {
+                        console.error('Logout error:', error);
+                        showAlert('Failed to logout. Please try again.', 'danger');
+                    }
+                }
+            });
+        }
+        
+        // Start the application
+        document.addEventListener('DOMContentLoaded', initPage);
+        });
+        
+        async function loadPostData(postId) {
+            const storyRef = doc(db, "success-stories", postId);
+            const storySnap = await getDoc(storyRef);
+            
+            if (storySnap.exists()) {
+                const story = storySnap.data();
+                document.getElementById('story-title').value = story.title || '';
+                document.getElementById('story-author').value = story.author || '';
+                editor.setData(story.content || '');
+                document.getElementById('story-featured').checked = story.featured || false;
+                
+                if (story.imageUrl) {
+                    document.getElementById('image-preview').innerHTML = `
+                        <img src="${story.imageUrl}" alt="Featured Image">
+                        <button class="remove-image">&times;</button>
+                    `;
+                    
+                    document.querySelector('.remove-image').addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        document.getElementById('image-preview').innerHTML = `
+                            <div class="upload-placeholder">
+                                <i class="fas fa-image"></i>
+                                <span>Click to upload image</span>
+                            </div>
+                        `;
+                        featuredImageFile = null;
+                    });
+                }
+            }
+        }
+        
+        async function handleImageUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            featuredImageFile = file;
+            const reader = new FileReader();
+            
+            reader.onload = (event) => {
+                document.getElementById('image-preview').innerHTML = `
+                    <img src="${event.target.result}" alt="Preview">
+                    <button class="remove-image">&times;</button>
+                `;
+                
+                document.querySelector('.remove-image').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    document.getElementById('image-preview').innerHTML = `
+                        <div class="upload-placeholder">
+                            <i class="fas fa-image"></i>
+                            <span>Click to upload image</span>
+                        </div>
+                    `;
+                    featuredImageFile = null;
+                    document.getElementById('story-image').value = '';
+                });
+            };
+            
+            reader.readAsDataURL(file);
+        }
+        
+        async function savePost(status) {
+            const title = document.getElementById('story-title').value.trim();
+            const content = editor.getData().trim();
+            const author = document.getElementById('story-author').value.trim();
+            const isFeatured = document.getElementById('story-featured').checked;
+            
+            // Validate required fields
+            if (!title || !content || !author) {
+                showAlert('Please fill in all required fields', 'danger');
+                return;
+            }
+            
+            try {
+                // Show loading state
+                const saveButton = status === 'published' ? 
+                    document.getElementById('publish-post') : 
+                    document.getElementById('save-draft');
+                const originalText = saveButton.innerHTML;
+                saveButton.disabled = true;
+                saveButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+                
+                let imageUrl = '';
+                
+                // Upload image if new one was selected
+                if (featuredImageFile) {
+                    try {
+                        const storageRef = ref(storage, `success-stories/${Date.now()}_${featuredImageFile.name}`);
+                        await uploadBytes(storageRef, featuredImageFile);
+                        imageUrl = await getDownloadURL(storageRef);
+                    } catch (error) {
+                        console.error('Error uploading image:', error);
+                        throw new Error('Failed to upload image. Please try again.');
+                    }
+                }
+                
+                const storyData = {
+                    title,
+                    content,
+                    author,
+                    featured: isFeatured,
+                    status,
+                    updatedAt: serverTimestamp()
+                };
+                
+                // Add image URL if we have one
+                if (imageUrl) {
+                    storyData.imageUrl = imageUrl;
+                }
+                
+                if (currentPostId) {
+                    // Update existing story
+                    await updateDoc(doc(db, 'success-stories', currentPostId), storyData);
+                    showAlert('Success story updated successfully!', 'success');
+                } else {
+                    // Create new story
+                    storyData.createdAt = serverTimestamp();
+                    storyData.adminId = auth.currentUser.uid;
+                    storyData.views = 0;
+                    
+                    const docRef = await addDoc(collection(db, 'success-stories'), storyData);
+                    currentPostId = docRef.id;
+                    showAlert('Success story created successfully!', 'success');
+                    
+                    // Update URL with new ID
+                    const newUrl = new URL(window.location);
+                    newUrl.searchParams.set('id', currentPostId);
+                    window.history.pushState({}, '', newUrl);
+                    document.getElementById('page-title').textContent = 'Edit Success Story';
+                }
+                
+                // Redirect to admin list after a short delay
+                setTimeout(() => {
+                    window.location.href = 'success-stories-admin.html';
+                }, 1500);
+                
+            } catch (error) {
+                console.error('Error saving story:', error);
+                showAlert(error.message || 'Failed to save story. Please try again.', 'danger');
+            } finally {
+                // Reset button state
+                const saveButton = status === 'published' ? 
+                    document.getElementById('publish-post') : 
+                    document.getElementById('save-draft');
+                saveButton.disabled = false;
+                saveButton.innerHTML = status === 'published' ? 'Publish' : 'Save Draft';
+            }
+            // This block intentionally left blank - duplicate code removed
+        }
+    </script>
+</body>
+</html>
+
+
+
+

@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Zaolink - The leading agricultural marketplace connecting Kenyan farmers directly with buyers for better prices and stronger communities">
+    <meta name="keywords" content="agriculture, farmers, products, marketplace, Kenya, MPESA, Zaolink, sokomoja, sokoni, mamamboga, kilimo biashara, farmers gold, agricultural gold, agriculture gold,  mkulima smart, mavuno, what is the price of, kenya farmers, farmer zone kenya, Kenyan farmer, farmers network kenya, farmers, farmers agriculture, farmers connect, agriculture education, revolutionizing agriculture, smart farming, kenya's gold, modern farming, agrihub, farming revolution, farming in kenya, farmers choice, starting a farm from scratch, agriculture farming, dairy farming, farming vegetables, creative farm ideas, modern agriculture farming, farmlife, agriculture, investment, gen-z farmers, young farmers, genz farmers, farmers life, agriculture money, farming money, youth money, farming money, profitable farming, rich farming, free market, online market for farmers, farm produce Kenya, sell farm goods, connect buyers and farmers, agriculture platform Kenya, direct farm selling, farming ecommerce Kenya">
+    <meta property="og:title" content="Zaolink - Transform Your Farming Business">
+    <meta property="og:description" content="Connect directly with buyers, promote your products, and grow your agricultural business with Zaolink">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://zaolink.com">
+    <title>Zaolink - Transform Your Farming Business</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Additional landing page styles */
+        .text-center { text-align: center; }
+        .hero {
+            background: linear-gradient(135deg, #f8fbf3 0%, #e1efd6 100%);
+            padding: 80px 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 40%;
+            height: 100%;
+            background-image: url('images/pattern-bg.png');
+            opacity: 0.1;
+            z-index: 0;
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 600px;
+        }
+        
+        .hero h1 {
+            font-size: 3.2rem;
+            margin-bottom: 1.5rem;
+            color: #2a6013;
+            line-height: 1.2;
+        }
+        
+        .hero-tagline {
+            font-size: 1.4rem;
+            font-weight: 500;
+            color: #4CAF50;
+            margin-bottom: 1rem;
+            display: block;
+        }
+        
+        .hero p {
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+        
+        .hero-image {
+            position: relative;
+            z-index: 1;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+        }
+        
+        .hero-image img {
+            width: 100%;
+            height: auto;
+            transition: transform 0.5s ease;
+        }
+        
+        .hero-image:hover img {
+            transform: scale(1.03);
+        }
+        
+        .hero-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 2rem;
+        }
+        
+        .btn-primary {
+            background-color: #4CAF50;
+            color: white;
+            padding: 12px 28px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 30px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+        }
+        
+        .btn-primary:hover {
+            background-color: #3d8b40;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(76, 175, 80, 0.4);
+        }
+        
+        .btn-outline {
+            border: 2px solid #4CAF50;
+            color: #4CAF50;
+            padding: 12px 28px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 30px;
+            transition: all 0.3s ease;
+            background-color: transparent;
+        }
+        
+        .btn-outline:hover {
+            background-color: rgba(76, 175, 80, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .features {
+            padding: 80px 0;
+            background-color: #fff;
+        }
+        
+        .section-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        
+        .section-header h2 {
+            color: #2a6013;
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+        
+        .section-header p {
+            color: #666;
+            font-size: 1.1rem;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 50px;
+        }
+        
+        .feature-card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+            text-align: center;
+            border-bottom: 4px solid transparent;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border-bottom: 4px solid #4CAF50;
+        }
+        
+        .feature-card i {
+            font-size: 2.5rem;
+            color: #4CAF50;
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+        
+        .feature-card h3 {
+            color: #333;
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+        }
+        
+        .feature-card p {
+            color: #666;
+            line-height: 1.6;
+        }
+        
+        .stats-section {
+            background-color: #f9f9f9;
+            padding: 60px 0;
+        }
+        
+        .stats-container {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 20px;
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 700;
+            color: #4CAF50;
+            margin-bottom: 10px;
+            line-height: 1;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 1.1rem;
+        }
+        
+        .testimonials {
+            padding: 80px 0;
+            background-color: #fff;
+        }
+        
+        .testimonial-slider {
+            margin: 40px 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+        
+        .testimonial {
+            background-color: #f9f9f9;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            position: relative;
+        }
+        
+        .testimonial:before {
+            content: '\201C';
+            font-size: 4rem;
+            color: #e1efd6;
+            position: absolute;
+            top: 10px;
+            left: 20px;
+            line-height: 1;
+        }
+        
+        .testimonial p {
+            font-style: italic;
+            position: relative;
+            z-index: 1;
+            margin-bottom: 20px;
+        }
+        
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+        }
+        
+        .testimonial-author img {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            margin-right: 15px;
+            object-fit: cover;
+        }
+        
+        .testimonial-author h4 {
+            margin: 0;
+            color: #333;
+        }
+        
+        .testimonial-author p {
+            margin: 0;
+            color: #666;
+            font-style: normal;
+            font-size: 0.9rem;
+        }
+        
+        .cta-section {
+            background: linear-gradient(135deg, #4CAF50 0%, #2a6013 100%);
+            color: white;
+            padding: 80px 0;
+            text-align: center;
+        }
+        
+        .cta-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .cta-content h2 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+        
+        .cta-content p {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+        
+        .cta-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+        
+        .btn-cta-primary {
+            background-color: white;
+            color: #4CAF50;
+            padding: 15px 35px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 30px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-cta-primary:hover {
+            background-color: #f1f1f1;
+            transform: translateY(-2px);
+        }
+        
+        .btn-cta-secondary {
+            border: 2px solid white;
+            color: white;
+            background-color: transparent;
+            padding: 15px 35px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 30px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-cta-secondary:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        @media (max-width: 768px) {
+            .hero {
+                padding: 60px 0;
+                text-align: center;
+            }
+            
+            .hero-content {
+                max-width: 100%;
+            }
+            
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            .hero-buttons {
+                justify-content: center;
+            }
+            
+            .hero-image {
+                margin-top: 40px;
+            }
+            
+            .cta-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn-cta-primary, .btn-cta-secondary {
+                width: 100%;
+                max-width: 300px;
+            }
+        }
+        
+        /* Animation for scroll reveal */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.3s ease;
+        }
+        
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">
+                    <a href="index.html">
+                        <img src="images/zaolink-logo.png" alt="Zaolink Logo" class="logo-img">
+                        <span class="logo-text">Zaolink</span>
+                    </a>
+                </div>
+                <ul class="nav-links">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="posts.html">Products</a></li>
+                    <li><a href="user-profile.html">Profile</a></li>
+
+                    <li><a href="blog.html">Blog</a></li>
+                    <li><a href="success-stories.html">Success Stories</a></li>
+                    <li><a href="about-us.html">About Us</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                </ul>
+                <div class="auth-buttons">
+                    <a href="login.html" class="btn btn-outline">Login</a>
+                    <a href="signup.html" class="btn btn-primary">Sign Up</a>
+                </div>
+                <div class="mobile-menu">
+                    <i class="fas fa-bars"></i>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="container">
+                <div class="hero-content reveal">
+                    <span class="hero-tagline">The #1 Agricultural Marketplace in Kenya</span>
+                    <h1>Sell Your Farm Products Directly to Buyers</h1>
+                    <p>Zaolink empowers farmers and product sellers by connecting them directly with buyers - no middlemen, better prices, and full control. Post your products, get discovered, and grow your farming business with our trusted platform.</p>
+                    <div class="hero-buttons">
+                        <a href="signup.html" class="btn btn-primary">Create Free Account <i class="fas fa-arrow-right"></i></a>
+                        <a href="posts.html" class="btn btn-outline">Browse Products</a>
+                    </div>
+                </div>
+                <div class="hero-image reveal">
+                    <img src="images/farmer-hero.jpg" alt="Happy farmer with produce">
+                </div>
+            </div>
+        </section>
+
+        <section class="features">
+            <div class="container">
+                <div class="section-header reveal">
+                    <h2>Why Farmers & Buyers Choose Zaolink</h2>
+                    <p>Our platform is specially designed to solve the unique challenges of Kenyan agriculture</p>
+                </div>
+                <div class="features-grid">
+                    <div class="feature-card reveal">
+                        <i class="fas fa-hand-holding-usd"></i>
+                        <h3>Better Prices, More Profit</h3>
+                        <p>Cut out middlemen and keep more of your earnings. Farmers report up to 40% higher profits when selling directly through Zaolink.</p>
+                    </div>
+                    <div class="feature-card reveal">
+                        <i class="fas fa-comments"></i>
+                        <h3>Direct Communication</h3>
+                        <p>Chat securely with buyers through our built-in messaging system. Negotiate prices, arrange delivery, and build lasting business relationships.</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-bullhorn"></i>
+                        <h3>Local Search & Filters</h3>
+                        <p>Need maize in Meru or avocados in Nyeri? Zaolink helps users find produce near them, thanks to location-aware search filters.</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-bullhorn"></i>
+                        <h3>Community-Driven Blog & Tips</h3>
+                        <p>Stay informed with regular blog updates, pricing tips, post-harvest guides, and market insights—all geared toward making you smarter and more successful.</p>
+                    </div>
+
+
+                    <div class="feature-card">
+                        <i class="fas fa-bullhorn"></i>
+                        <h3>Product Promotion</h3>
+                        <p>Promote your products to reach more customers with our affordable plans.</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-users"></i>
+                        <h3>Direct Connections</h3>
+                        <p>Connect directly with buyers and sellers in your local area.</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-bullhorn"></i>
+                        <h3>Powerful Post Promotions</h3>
+                        <p>With affordable promotion plans, you can boost your product listings (daily, weekly, monthly) for maximum visibility. It’s targeted advertising—without the noise.</p>
+                    </div>
+                    <!-- <div class="feature-card">
+                        <i class="fas fa-mobile-alt"></i>
+                        <h3>MPESA Integration</h3>
+                        <p>Easy payments and promotions using MPESA STK push.</p>
+                    </div> -->
+                    <div class="feature-card">
+                        <i class="fas fa-check-circle"></i>
+                        <h3>Verified Farmers</h3>
+                        <p>Trustworthy platform with verified farmers and products.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Statistics Section -->    
+        <section class="stats-section">
+            <div class="container">
+                <div class="section-header reveal">
+                    <h2>Growing Strong Together</h2>
+                    <p>Join thousands of farmers and buyers already transforming Kenyan agriculture</p>
+                </div>
+                <div class="stats-container reveal">
+                    <div class="stat-item">
+                        <div class="stat-number">8,500+</div>
+                        <div class="stat-label">Registered Farmers</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">25,000+</div>
+                        <div class="stat-label">Products Listed</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">40%</div>
+                        <div class="stat-label">Average Price Increase</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">32</div>
+                        <div class="stat-label">Counties Covered</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Testimonials Section -->    
+        <section class="testimonials">
+            <div class="container">
+                <div class="section-header reveal">
+                    <h2>Success Stories</h2>
+                    <p>Hear from farmers and buyers who have transformed their businesses with Zaolink</p>
+                </div>
+                <div class="testimonial-slider reveal">
+                    <div class="testimonial">
+                        <p>"After joining Zaolink, I'm now selling directly to restaurants in Nairobi. My income has increased by 60% and I no longer worry about middlemen taking my profits!"</p>
+                        <div class="testimonial-author">
+                            <img src="images/kamau.jpg" alt="Testimonial author">
+                            <div>
+                                <h4>John Kamau</h4>
+                                <p>Maize Farmer, Nakuru</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="testimonial">
+                        <p>"As a buyer, finding quality produce used to be challenging. With Zaolink, I can source directly from verified farmers and get better quality at fair prices."</p>
+                        <div class="testimonial-author">
+                            <img src="images/testimonial1.jpg" alt="Testimonial author">
+                            <div>
+                                <h4>Sarah Odhiambo</h4>
+                                <p>Restaurant Owner, Kisumu</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="testimonial">
+                        <p>"The promotion feature on Zaolink helped me clear my entire harvest in just three days! This platform has revolutionized how I market my produce."</p>
+                        <div class="testimonial-author">
+                            <img src="images/vegetable.jpg" alt="Testimonial author">
+                            <div>
+                                <h4>Daniel Mwangi</h4>
+                                <p>Vegetable Farmer, Nyeri</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-center reveal">
+                    <a href="success-stories.html" class="btn btn-outline">View More Success Stories</a>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Final CTA Section -->    
+        <section class="cta-section">
+            <div class="container">
+                <div class="cta-content reveal">
+                    <h2>Start Your Agricultural Success Story Today</h2>
+                    <p>Join thousands of Kenyan farmers and buyers who are already transforming their agricultural businesses with Zaolink.</p>
+                    <div class="cta-buttons">
+                        <a href="signup.html" class="btn-cta-primary">Create Free Account</a>
+                        <a href="about-us.html" class="btn-cta-secondary">Learn More About Us</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <h3>Zaolink</h3>
+                    <p>Connecting farmers with buyers across Kenya.</p>
+                    <div class="contact-info">
+                        <p><i class="fas fa-envelope"></i> <a href="mailto:info.zaolink@gmail.com">info.zaolink@gmail.com</a></p>
+                        <p><i class="fas fa-headset"></i> <a href="mailto:zaolinks@gmail.com">zaolinks@gmail.com</a></p>
+                    </div>
+                </div>
+                <div class="footer-col">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="posts.html">Products</a></li>
+                        <li><a href="blog.html">Blog</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h3>Legal</h3>
+                    <ul>
+                        <li><a href="terms-and-conditions.html">Terms & Conditions</a></li>
+                        <li><a href="privacy-policy.html">Privacy Policy</a></li>
+                        <li><a href="faq.html">FAQ</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h3>Connect</h3>
+                    <div class="social-links">
+                        <a href="https://www.facebook.com/zaolink.2025"><i class="fab fa-facebook"></i></a>
+                        <a href="https://twitter.com/zaolink_2025"><i class="fab fa-twitter"></i></a>
+                        <a href="https://www.instagram.com/zaolink?MXQ2a2ZnN3pldnZueA=="><i class="fab fa-instagram"></i></a>
+                        <a href="https://wa.me/254758776631"><i class="fab fa-whatsapp"></i></a>
+                        <a href="https://wa.me/254732607386"><i class="fab fa-whatsapp"></i></a>
+                        <a href="https://www.tiktok.com/@zaolink.com?_t=ZM-8wgKRLG7S6v&_r=1"><i class="fab fa-tiktok"></i></a>
+                        <a href="https://www.linkedin.com/in/zaolink-company-322266368?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app"><i class="fab fa-linkedin"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 Zaolink. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+    <script src="js/main.js" type="module"></script>
+    <script src="js/firebase.js" type="module"></script>
+    <script>
+        // Scroll reveal animation
+        document.addEventListener('DOMContentLoaded', function() {
+            // Handle scroll reveal animations
+            const revealElements = document.querySelectorAll('.reveal');
+            
+            // Show elements that are already in view on page load
+            revealOnScroll();
+            
+            // Add scroll event listener
+            window.addEventListener('scroll', revealOnScroll);
+            
+            function revealOnScroll() {
+                const windowHeight = window.innerHeight;
+                
+                revealElements.forEach(element => {
+                    const elementTop = element.getBoundingClientRect().top;
+                    const elementVisible = 150; // How many pixels from the bottom of the viewport to start the animation
+                    
+                    if (elementTop < windowHeight - elementVisible) {
+                        element.classList.add('active');
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Browse fresh agricultural products from farmers across Kenya on Zaolink">
+    <meta name="keywords" content="farm produce listings, fresh food Kenya, sell farm products, agriculture online, farmer's marketplace Kenya, zaolink produce, buy vegetables fruits Kenya, farm posts, Zaolink, sokomoja, sokoni, mamamboga,  kilimo biashara, farmers gold, agricultural gold, agriculture gold, mkulima smart, mavuno, what is the price of, kenya farmers, farmer zone kenya, Kenyan farmer, farmers network kenya, farmers, farmers agriculture, agriculture education, revolutionizing agriculture, smart farming, agrihub, farming revolution, farming in kenya, farmers choice, starting a farm from scratch, agriculture farming, dairy farming, farming vegetables, creative farm ideas, modern agriculture farming, farmlife, agriculture, investment, gen-z farmers, young farmers, genz farmers, farmers life, agriculture money, farming money, youth money, farming money, profitable farming, rich farming, free market, online market for farmers, farm produce Kenya, sell farm goods, connect buyers and farmers, agriculture platform Kenya, direct farm selling, farming ecommerce Kenya">
+    <title>Products - Zaolink</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/favorite-buttons.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="css/posts-page.css">
+</head>
+<body>
+
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">
+                    <a href="index.html">
+                        <img src="images/zaolink-logo.png" alt="Zaolink Logo" class="logo-img">
+                        <span class="logo-text">Zaolink</span>
+                    </a>
+                </div>
+                <ul class="nav-links">
+                    <li><a href="index.html">Home</a></li>
+                    <!-- <li><a href="posts.html" class="active">Products</a></li> -->
+                    <li><a href="promotion-details.html">Promotion-Details</a></li>
+                    <li><a href="success-stories.html">Success Stories</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                </ul>
+                <div class="auth-buttons">
+                    <a href="login.html" class="btn btn-outline">Login</a>
+                    <a href="signup.html" class="btn btn-primary">Sign Up</a>
+                </div>
+                <div class="user-menu" style="display: none;">
+                    <span class="user-name">User</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="mobile-menu">
+                    <i class="fas fa-bars"></i>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <div class="page-header">
+                <h1>Discover Fresh Products</h1>
+                <div class="page-actions">
+                    <a href="post-create.html" class="btn btn-primary"><i class="fas fa-plus"></i> Add Your Product</a>
+                </div>
+            </div>
+            
+            <div class="filters-container">
+                <div class="filters-title">
+                    <i class="fas fa-filter"></i> Find exactly what you need
+                </div>
+                <div class="filters">
+                    <div class="filter-group">
+                        <label for="search-product">Product Name</label>
+                        <input type="text" id="search-product" placeholder="Search any product...">
+                    </div>
+                    <div class="filter-group">
+                        <label for="category">Category</label>
+                        <select id="category">
+                            <option value="all">All Categories</option>
+                            
+                            <!-- Fresh Produce -->
+                            <optgroup label="Fresh Produce">
+                                <option value="vegetables">Vegetables</option>
+                                <option value="fruits">Fruits</option>
+                                <option value="herbs">Herbs & Spices</option>
+                            </optgroup>
+                            
+                            <!-- Animal Products -->
+                            <optgroup label="Animal Products">
+                                <option value="dairy">Dairy & Eggs</option>
+                                <option value="poultry">Poultry</option>
+                                <option value="meat">Meat (Red/White)</option>
+                                <option value="seafood">Seafood</option>
+                                <option value="livestock">Live Animals</option>
+                            </optgroup>
+                            
+                            <!-- Staples -->
+                            <optgroup label="Staples & Grains">
+                                <option value="grains">Grains & Cereals</option>
+                                <option value="pulses">Pulses & Legumes</option>
+                                <option value="flour">Flour & Meals</option>
+                            </optgroup>
+                            
+                            <!-- Processed Foods -->
+                            <optgroup label="Processed Foods">
+                                <option value="oils">Oils & Fats</option>
+                                <option value="beverages">Beverages</option>
+                                <option value="processed">Other Processed Foods</option>
+                            </optgroup>
+                            
+                            <!-- Other -->
+                            <optgroup label="Other">
+                                <option value="seeds">Seeds & Seedlings</option>
+                                <option value="equipment">Farming Equipment</option>
+                                <option value="other">Other Products</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="search-location">Location</label>
+                        <input type="text" id="search-location" placeholder="Enter location...">
+                    </div>
+                    <div class="filter-group price-range">
+                        <label>Price Range (KSh)</label>
+                        <div class="price-inputs">
+                            <input type="number" id="min-price" placeholder="Min" min="0">
+                            <span class="price-separator">-</span>
+                            <input type="number" id="max-price" placeholder="Max" min="0">
+                        </div>
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="location-dropdown">Common Locations</label>
+                        <select id="location-dropdown">
+                            <option value="all">All Locations</option>
+                            
+                            <!-- Major Cities -->
+                            <optgroup label="Major Cities">
+                                <option value="nairobi">Nairobi (Capital City)</option>
+                                <option value="mombasa">Mombasa</option>
+                                <option value="kisumu">Kisumu</option>
+                                <option value="nakuru">Nakuru</option>
+                                <option value="eldoret">Eldoret</option>
+                            </optgroup>
+                            
+                            <!-- Central Kenya -->
+                            <optgroup label="Central Kenya">
+                                <option value="nyeri">Nyeri</option>
+                                <option value="nyahururu">Nyahururu</option>
+                                <option value="karatina">Karatina</option>
+                                <option value="mwea">Mwea</option>
+                                <option value="mukurweini">Mukurweini</option>
+                            </optgroup>
+                            
+                            <!-- Rift Valley -->
+                            <optgroup label="Rift Valley">
+                                <option value="naivasha">Naivasha</option>
+                                <option value="kericho">Kericho</option>
+                                <option value="bomet">Bomet</option>
+                                <option value="kitale">Kitale</option>
+                                <option value="kapsabet">Kapsabet</option>
+                                <option value="kabarnet">Kabarnet</option>
+                                <option value="iten">Iten</option>
+                                <option value="eldama-ravine">Eldama Ravine</option>
+                            </optgroup>
+                            
+                            <!-- Western Kenya -->
+                            <optgroup label="Western Kenya">
+                                <option value="kakamega">Kakamega</option>
+                                <option value="busia">Busia</option>
+                                <option value="bungoma">Bungoma</option>
+                                <option value="vihiga">Vihiga</option>
+                                <option value="mumias">Mumias</option>
+                            </optgroup>
+                            
+                            <!-- Nyanza -->
+                            <optgroup label="Nyanza">
+                                <option value="kisii">Kisii</option>
+                                <option value="homa-bay">Homa Bay</option>
+                                <option value="migori">Migori</option>
+                                <option value="awendo">Awendo</option>
+                                <option value="rongo">Rongo</option>
+                            </optgroup>
+                            
+                            <!-- Eastern Kenya -->
+                            <optgroup label="Eastern Kenya">
+                                <option value="machakos">Machakos</option>
+                                <option value="kitui">Kitui</option>
+                                <option value="embu">Embu</option>
+                                <option value="meru">Meru</option>
+                                <option value="chuka">Chuka</option>
+                                <option value="mwingi">Mwingi</option>
+                            </optgroup>
+                            
+                            <!-- North Eastern -->
+                            <optgroup label="North Eastern">
+                                <option value="garissa">Garissa</option>
+                                <option value="wajir">Wajir</option>
+                                <option value="mandera">Mandera</option>
+                            </optgroup>
+                            
+                            <!-- Coast -->
+                            <optgroup label="Coast">
+                                <option value="mombasa">Mombasa</option>
+                                <option value="malindi">Malindi</option>
+                                <option value="lamu">Lamu</option>
+                                <option value="kilifi">Kilifi</option>
+                                <option value="diani">Diani</option>
+                                <option value="vipingo">Vipingo</option>
+                                <option value="vanga">Vanga</option>
+                            </optgroup>
+                            
+                            <!-- Central Rift -->
+                            <optgroup label="Central Rift">
+                                <option value="nakuru">Nakuru</option>
+                                <option value="naivasha">Naivasha</option>
+                                <option value="gilgil">Gilgil</option>
+                                <option value="njoro">Njoro</option>
+                            </optgroup>
+                            
+                            <!-- Upper Eastern -->
+                            <optgroup label="Upper Eastern">
+                                <option value="marsabit">Marsabit</option>
+                                <option value="moyale">Moyale</option>
+                                <option value="isiolo">Isiolo</option>
+                            </optgroup>
+                            
+                            <!-- South Rift -->
+                            <optgroup label="South Rift">
+                                <option value="narok">Narok</option>
+                                <option value="bomet">Bomet</option>
+                                <option value="keroka">Keroka</option>
+                            </optgroup>
+                            
+                            <!-- Lower Eastern -->
+                            <optgroup label="Lower Eastern">
+                                <option value="kitui">Kitui</option>
+                                <option value="machakos">Machakos</option>
+                                <option value="makueni">Makueni</option>
+                                <option value="kibwezi">Kibwezi</option>
+                            </optgroup>
+                            
+                            <!-- North Rift -->
+                            <optgroup label="North Rift">
+                                <option value="eldoret">Eldoret</option>
+                                <option value="kitale">Kitale</option>
+                                <option value="kapenguria">Kapenguria</option>
+                                <option value="lodwar">Lodwar</option>
+                            </optgroup>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="sort">Sort By</label>
+                        <select id="sort">
+                            <option value="newest">Newest First</option>
+                            <option value="price-low">Price: Low to High</option>
+                            <option value="price-high">Price: High to Low</option>
+                            <option value="promoted">Promoted First</option>
+                        </select>
+                    </div>
+                    <div class="filter-group" style="grid-column: 1 / -1; margin-top: 10px;">
+                        <button id="clear-filters" class="clear-filters-btn">
+                            <i class="fas fa-times"></i> Clear All Filters
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="posts-container">
+                <div class="posts-header">
+                    <h2>Available Products</h2>
+                    <div class="posts-stats">
+                        <span id="total-posts-count">Loading...</span> products found
+                    </div>
+                </div>
+                
+                <!-- Loading indicator -->
+                <div id="loading-indicator" class="loading">
+                    <i class="fas fa-spinner"></i>
+                </div>
+                
+                <!-- No posts message (initially hidden) -->
+                <div id="no-posts-message" class="no-posts" style="display: none;">
+                    <i class="fas fa-seedling"></i>
+                    <p>No products match your search criteria</p>
+                    <a href="post-create.html" class="btn btn-primary">Add Your Product</a>
+                </div>
+                
+                <!-- Posts grid -->
+                <div id="user-posts-container" class="posts-grid">
+                    <!-- Posts will be loaded here by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Add the posts-page.js script -->
+
+    <footer>
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2025 Zaolink. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/firebase.js" type="module"></script>
+    <script src="js/auth.js" type="module"></script>
+    <script src="js/posts.js" type="module"></script>
+    <script src="js/main.js" type="module"></script>
+    <script src="js/posts-page.js" type="module"></script>
+</body>
+</html>

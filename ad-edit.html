@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Edit advertisement - Zaolink Admin">
+    <title>Edit Advertisement - Zaolink Admin</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body class="admin-dashboard">
+    <!-- Emergency close button -->
+    <button id="emergency-close-btn" style="position: fixed; top: 10px; right: 10px; z-index: 10000; background: #ff3860; color: white; border: none; border-radius: 4px; padding: 8px 15px; cursor: pointer; font-weight: bold; box-shadow: 0 2px 8px rgba(0,0,0,0.3); display: none;" onclick="closeAllModals()">Close Stuck Popup</button>
+    
+    <!-- Modal cleanup script -->
+    <script>
+        // Function to close all modals and clean up any modal-related elements
+        function closeAllModals() {
+            // Hide all modals
+            const modals = document.querySelectorAll('.modal');
+            modals.forEach(modal => {
+                modal.style.display = 'none';
+            });
+            
+            // Remove any modal backdrops
+            const backdrops = document.querySelectorAll('.modal-backdrop');
+            backdrops.forEach(backdrop => {
+                if (backdrop.parentNode) {
+                    backdrop.parentNode.removeChild(backdrop);
+                }
+            });
+            
+            // Reset body styles
+            document.body.style.overflow = '';
+            document.body.classList.remove('modal-open');
+            
+            // Hide emergency button
+            document.getElementById('emergency-close-btn').style.display = 'none';
+            
+            console.log('All modals have been closed');
+        }
+        
+        // Auto-close modals on page load
+        window.addEventListener('load', closeAllModals);
+        
+        // Set timer to show emergency button if a modal stays open too long
+        setTimeout(() => {
+            const anyModalVisible = Array.from(document.querySelectorAll('.modal'))
+                .some(modal => modal.style.display === 'flex' || modal.style.display === 'block');
+                
+            if (anyModalVisible) {
+                document.getElementById('emergency-close-btn').style.display = 'block';
+            }
+        }, 10000); // Show after 10 seconds if a modal is stuck
+    </script>
+    <aside class="admin-sidebar">
+        <div class="admin-sidebar-header">
+            <h2>Zaolink Admin</h2>
+        </div>
+        <nav class="admin-sidebar-nav">
+            <ul>
+                <li><a href="admin.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                <li><a href="admin-promotion-management.html"><i class="fas fa-bullhorn"></i> Promotions</a></li>
+                <li><a href="blog-admin.html"><i class="fas fa-blog"></i> Blog Posts</a></li>
+                <li><a href="ad-management.html" class="active"><i class="fas fa-ad"></i> Ad Management</a></li>
+                <!-- <li><a href="success-stories.html"><i class="fas fa-star"></i> Success Stories</a></li> -->
+                <li><a href="user-management-admin.html"><i class="fas fa-users"></i> Users</a></li>
+                <li><a href="success-stories-admin.html"><i class="fas fa-star"></i> success-stories-admin</a></li>
+                <li><a href="index.html"><i class="fas fa-globe"></i> View Site</a></li>
+                <li><a href="#" id="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <main class="admin-main">
+        <div class="admin-header">
+            <h1 id="page-title">Edit Advertisement</h1>
+            <div>
+                <a href="ad-management.html" class="btn btn-outline">
+                    <i class="fas fa-arrow-left"></i> Back to Ads
+                </a>
+                <a href="ad-edit.html?new=true" class="btn btn-primary ml-2">
+                    <i class="fas fa-plus"></i> New Ad
+                </a>
+            </div>
+        </div>
+        
+        <div class="admin-card">
+            <form id="ad-form">
+                <div class="form-group">
+                    <label for="ad-title">Title*</label>
+                    <input type="text" id="ad-title" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="ad-content">Content*</label>
+                    <textarea id="ad-content" rows="3" required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="ad-image">Image</label>
+                    <div class="image-uploader">
+                        <div class="image-preview" id="image-preview">
+                            <div class="upload-placeholder">
+                                <i class="fas fa-image"></i>
+                                <span>Click to upload image</span>
+                            </div>
+                        </div>
+                        <input type="file" id="ad-image" accept="image/*" style="display: none;">
+                        <p class="help-text">Recommended size: 300x250 pixels</p>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="ad-status">Status</label>
+                        <select id="ad-status">
+                            <option value="active">Active</option>
+                            <option value="paused">Paused</option>
+                            <option value="expired">Expired</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="ad-link">Link URL</label>
+                        <input type="url" id="ad-link" placeholder="https://example.com">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="ad-start-date">Start Date</label>
+                        <input type="datetime-local" id="ad-start-date">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="ad-end-date">End Date</label>
+                        <input type="datetime-local" id="ad-end-date">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="ad-impressions">Impressions</label>
+                    <input type="number" id="ad-impressions" readonly>
+                </div>
+                
+                <div class="form-group">
+                    <label for="ad-clicks">Clicks</label>
+                    <input type="number" id="ad-clicks" readonly>
+                </div>
+            </form>
+        </div>
+    </main>
+    <script src="js/main.js" type="module"></script>
+    <script src="js/firebase.js" type="module"></script>
+    <script src="js/auth.js" type="module"></script>
+    <script src="js/admin.js" type="module"></script>
+    <script type="module">
+        import { verifyAdmin, getAdById, updateAd, createAd } from './js/admin.js';
+        import { logout } from './js/auth.js';
+        import { storage, ref, uploadBytes, getDownloadURL } from './js/firebase.js';
+        
+        let currentAdId = null;
+        let currentAdImage = null;
+        let newImageFile = null;
+        
+        let formModified = false;
+        const form = document.getElementById('ad-form');
+        
+        // Track form modifications
+        form.addEventListener('input', () => {
+            formModified = true;
+        });
+        
+        // Handle beforeunload
+        window.addEventListener('beforeunload', (e) => {
+            if (formModified) {
+                e.preventDefault();
+                e.returnValue = 'You have unsaved changes. Are you sure you want to leave?';
+                return e.returnValue;
+            }
+        });
+        
+        // Handle navigation
+        document.querySelectorAll('a').forEach(link => {
+            if (link.href && !link.href.includes('logout')) {
+                link.addEventListener('click', (e) => {
+                    if (formModified) {
+                        if (!confirm('You have unsaved changes. Are you sure you want to leave?')) {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            return false;
+                        }
+                    }
+                });
+            }
+        });
+        
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                await verifyAdmin();
+                
+                // Get parameters from URL
+                const urlParams = new URLSearchParams(window.location.search);
+                currentAdId = urlParams.get('id');
+                const isNew = urlParams.get('new') === 'true';
+                
+                if (isNew) {
+                    // Initialize form for new ad
+                    document.getElementById('page-title').textContent = 'Create New Advertisement';
+                    document.getElementById('save-btn').textContent = 'Create Ad';
+                    // Set default start date to now
+                    const now = new Date();
+                    const nowStr = now.toISOString().slice(0, 16);
+                    document.getElementById('ad-start-date').value = nowStr;
+                } else if (currentAdId) {
+                    // Load existing ad data
+                    await loadAdData(currentAdId);
+                } else {
+                    // No ID and not a new ad - redirect to management
+                    alert('No ad specified');
+                    window.location.href = 'ad-management.html';
+                    return;
+                }
+            
+            // Image upload handling
+            document.getElementById('ad-image').addEventListener('change', handleImageUpload);
+            document.getElementById('image-preview').addEventListener('click', () => {
+                document.getElementById('ad-image').click();
+            });
+            
+            // Save button
+            document.getElementById('save-btn').addEventListener('click', saveAd);
+            
+            // Logout
+            document.getElementById('logout-btn').addEventListener('click', async () => {
+                await logout();
+                window.location.href = '../login.html';
+            });
+            } catch (error) {
+                console.error('Initialization error:', error);
+                alert(`Error initializing page: ${error.message || 'Unknown error'}`);
+            }
+        });
+        
+        async function loadAdData(adId) {
+            const result = await getAdById(adId);
+            
+            if (result.success) {
+                const ad = result.ad;
+                document.getElementById('page-title').textContent = `Edit: ${ad.title}`;
+                document.getElementById('ad-title').value = ad.title;
+                document.getElementById('ad-content').value = ad.content;
+                document.getElementById('ad-link').value = ad.link || '';
+                document.getElementById('ad-status').value = ad.status || 'active';
+                document.getElementById('ad-impressions').value = ad.impressions || 0;
+                document.getElementById('ad-clicks').value = ad.clicks || 0;
+                
+                // Set dates
+                if (ad.startDate) {
+                    const startDate = new Date(ad.startDate);
+                    document.getElementById('ad-start-date').value = formatDateTimeLocal(startDate);
+                }
+                
+                if (ad.endDate) {
+                    const endDate = new Date(ad.endDate);
+                    document.getElementById('ad-end-date').value = formatDateTimeLocal(endDate);
+                }
+                
+                // Set image if exists
+                if (ad.imageUrl) {
+                    currentAdImage = ad.imageUrl;
+                    document.getElementById('image-preview').innerHTML = `
+                        <img src="${ad.imageUrl}" alt="Ad Preview">
+                        <button class="remove-image">&times;</button>
+                    `;
+                    
+                    document.querySelector('.remove-image').addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        document.getElementById('image-preview').innerHTML = `
+                            <div class="upload-placeholder">
+                                <i class="fas fa-image"></i>
+                                <span>Click to upload image</span>
+                            </div>
+                        `;
+                        newImageFile = null;
+                        currentAdImage = null;
+                    });
+                }
+            } else {
+                alert('Error loading ad: ' + result.error);
+                window.location.href = 'ad-management.html';
+            }
+        }
+        
+        function handleImageUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            newImageFile = file;
+            const reader = new FileReader();
+            
+            reader.onload = (event) => {
+                document.getElementById('image-preview').innerHTML = `
+                    <img src="${event.target.result}" alt="Preview">
+                    <button class="remove-image">&times;</button>
+                `;
+                
+                document.querySelector('.remove-image').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    document.getElementById('image-preview').innerHTML = `
+                        <div class="upload-placeholder">
+                            <i class="fas fa-image"></i>
+                            <span>Click to upload image</span>
+                        </div>
+                    `;
+                    newImageFile = null;
+                    document.getElementById('ad-image').value = '';
+                });
+            };
+            
+            reader.readAsDataURL(file);
+        }
+        
+        async function saveAd() {
+            const title = document.getElementById('ad-title').value;
+            const content = document.getElementById('ad-content').value;
+            const link = document.getElementById('ad-link').value;
+            const status = document.getElementById('ad-status').value;
+            const startDate = document.getElementById('ad-start-date').value;
+            const endDate = document.getElementById('ad-end-date').value;
+            const isNew = !currentAdId;
+            
+            if (!title || !content) {
+                alert('Title and content are required');
+                return;
+            }
+            
+            const saveBtn = document.getElementById('save-btn');
+            const originalBtnText = saveBtn.innerHTML;
+            saveBtn.disabled = true;
+            saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> ' + (isNew ? 'Creating...' : 'Saving...');
+            
+            try {
+                let adData = {
+                    title: title,
+                    content: content,
+                    link: link || '',
+                    status: status || 'active',
+                    updatedAt: new Date()
+                };
+                
+                // Add dates if provided
+                if (startDate) {
+                    adData.startDate = new Date(startDate);
+                } else if (isNew) {
+                    adData.startDate = new Date(); // Default to now for new ads
+                }
+                
+                if (endDate) {
+                    adData.endDate = new Date(endDate);
+                }
+                
+                let result;
+                
+                // Handle image upload if this is a new ad or image was changed
+                if (newImageFile) {
+                    const storageRef = ref(storage, `ad-images/${isNew ? 'new-' + Date.now() : currentAdId}`);
+                    await uploadBytes(storageRef, newImageFile);
+                    adData.imageUrl = await getDownloadURL(storageRef);
+                } else if (isNew) {
+                    // New ad but no image
+                    adData.imageUrl = '';
+                } else if (!currentAdImage) {
+                    // Existing ad with image removed
+                    adData.imageUrl = '';
+                }
+                
+                if (isNew) {
+                    // Set creation timestamp for new ads
+                    adData.createdAt = new Date();
+                    adData.impressions = 0;
+                    adData.clicks = 0;
+                    
+                    // Import the createAd function
+                    const { createAd } = await import('./js/admin.js');
+                    
+                    // Calculate duration in hours (default to 24 hours if end date not set)
+                    const durationHours = endDate ? 
+                        Math.ceil((new Date(endDate) - new Date(startDate || new Date())) / (1000 * 60 * 60)) : 24;
+                    
+                    result = await createAd(title, content, durationHours, newImageFile, link);
+                } else {
+                    // Update existing ad
+                    result = await updateAd(currentAdId, adData);
+                }
+                
+                if (result.success) {
+                    formModified = false; // Reset the flag before redirecting
+                    alert(isNew ? 'Ad created successfully!' : 'Ad updated successfully!');
+                    window.location.href = 'ad-management.html';
+                } else {
+                    throw new Error(result.error || 'Unknown error occurred');
+                }
+            } catch (error) {
+                console.error("Error saving ad:", error);
+                alert(`Error ${isNew ? 'creating' : 'updating'} ad: ${error.message || 'Please try again'}`);
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.innerHTML = originalBtnText;
+            }
+        }
+        
+        function formatDateTimeLocal(date) {
+            if (!(date instanceof Date)) {
+                date = date.toDate();
+            }
+            
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            
+            return `${year}-${month}-${day}T${hours}:${minutes}`;
+        }
+    </script>
+</body>
+</html>

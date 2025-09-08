@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Zaolink Admin User Management - Efficiently manage, verify, and administer user accounts on the Zaolink platform">
+    <meta name="keywords" content="user management, admin dashboard, Zaolink admin, user verification, account administration, user accounts, farmer verification, admin panel, user data management">
+    <title>User Management - Zaolink Admin</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        .verification-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .verified {
+            background-color: #E8F5E9;
+            color: #2E7D32;
+        }
+        
+        .unverified {
+            background-color: #FFF3E0;
+            color: #E65100;
+        }
+        
+        .admin-badge {
+            background-color: #E3F2FD;
+            color: #1565C0;
+        }
+        
+        .suspend-badge {
+            background-color: #FFEBEE;
+            color: #C62828;
+        }
+        
+        .user-actions {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .action-btn {
+            padding: 5px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+        
+        .verify-btn {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+        }
+        
+        .admin-btn {
+            background-color: #2196F3;
+            color: white;
+            border: none;
+        }
+        
+        .suspend-btn {
+            background-color: #f44336;
+            color: white;
+            border: none;
+        }
+        
+        .filter-controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stats-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .stats-card h3 {
+            margin-top: 0;
+            color: #555;
+            font-size: 0.9rem;
+        }
+        
+        .stats-card .value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .user-detail-header {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .user-detail-header img {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        
+        .user-detail-meta {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .user-detail-row {
+            margin-bottom: 8px;
+        }
+        
+        .user-detail-row .label {
+            font-weight: bold;
+            margin-right: 8px;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-right: 10px;
+        }
+        
+        .user-cell {
+            display: flex;
+            align-items: center;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .modal-body {
+            padding: 20px;
+        }
+        
+        .modal-footer {
+            padding: 15px 20px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        
+        .user-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .user-stat-card {
+            background-color: #f5f5f5;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .user-stat-card h4 {
+            margin: 0 0 8px 0;
+            font-size: 0.9rem;
+            color: #555;
+        }
+        
+        .user-stat-card .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .table-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+        }
+        
+        .table-pagination {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .loading, .error {
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .loading {
+            color: #666;
+        }
+        
+        .error {
+            color: #f44336;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 4px;
+            background-color: white;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 1100;
+            animation: slideIn 0.3s ease-out;
+            max-width: 400px;
+        }
+        
+        .notification.success {
+            border-left: 4px solid #4CAF50;
+        }
+        
+        .notification.error {
+            border-left: 4px solid #f44336;
+        }
+        
+        .notification.info {
+            border-left: 4px solid #2196F3;
+        }
+        
+        .notification-hide {
+            animation: slideOut 0.3s ease-in forwards;
+        }
+        
+        .close-notification {
+            background: none;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            margin-left: auto;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        @keyframes slideOut {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="admin-dashboard">
+    <!-- Emergency close button -->
+    <button id="emergency-close-btn" style="position: fixed; top: 10px; right: 10px; z-index: 10000; background: #ff3860; color: white; border: none; border-radius: 4px; padding: 8px 15px; cursor: pointer; font-weight: bold; box-shadow: 0 2px 8px rgba(0,0,0,0.3); display: none;" onclick="closeAllModals()">Close Stuck Popup</button>
+    
+    <!-- Modal cleanup script -->
+    <script>
+        // Function to close all modals and clean up any modal-related elements
+        function closeAllModals() {
+            // Hide all modals
+            const modals = document.querySelectorAll('.modal');
+            modals.forEach(modal => {
+                modal.style.display = 'none';
+            });
+            
+            // Remove any modal backdrops
+            const backdrops = document.querySelectorAll('.modal-backdrop');
+            backdrops.forEach(backdrop => {
+                if (backdrop.parentNode) {
+                    backdrop.parentNode.removeChild(backdrop);
+                }
+            });
+            
+            // Reset body styles
+            document.body.style.overflow = '';
+            document.body.classList.remove('modal-open');
+            
+            // Hide emergency button
+            document.getElementById('emergency-close-btn').style.display = 'none';
+            
+            console.log('All modals have been closed');
+        }
+        
+        // Auto-close modals on page load
+        window.addEventListener('load', closeAllModals);
+        
+        // Set timer to show emergency button if a modal stays open too long
+        setTimeout(() => {
+            const anyModalVisible = Array.from(document.querySelectorAll('.modal'))
+                .some(modal => modal.style.display === 'flex' || modal.style.display === 'block');
+                
+            if (anyModalVisible) {
+                document.getElementById('emergency-close-btn').style.display = 'block';
+            }
+        }, 10000); // Show after 10 seconds if a modal is stuck
+    </script>
+    
+    <aside class="admin-sidebar">
+        <div class="admin-sidebar-header">
+            <h2>Zaolink Admin</h2>
+        </div>
+        <nav class="admin-sidebar-nav">
+            <ul>
+                <li><a href="admin.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                <li><a href="admin-promotion-management.html"><i class="fas fa-bullhorn"></i> Promotions</a></li>
+                <li><a href="blog-admin.html"><i class="fas fa-blog"></i> Blog Posts</a></li>
+                <li><a href="ad-management.html"><i class="fas fa-ad"></i> Ad Management</a></li>
+                <li><a href="success-stories-admin.html"><i class="fas fa-star"></i> Success Stories</a></li>
+                <li><a href="user-management-admin.html" class="active"><i class="fas fa-users"></i> Users</a></li>
+                <li><a href="index.html"><i class="fas fa-globe"></i> View Site</a></li>
+                <li><a href="login.html" id="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </nav>
+    </aside>
+    
+    <main class="admin-main">
+        <div class="admin-header">
+            <h1>User Management</h1>
+            <div class="header-actions">
+                <button id="refresh-btn" class="btn btn-outline">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+                <button id="export-btn" class="btn btn-outline">
+                    <i class="fas fa-download"></i> Export
+                </button>
+            </div>
+        </div>
+        
+        <div class="admin-card">
+            <div class="stats-cards">
+                <div class="stats-card">
+                    <h3>Total Users</h3>
+                    <div class="value" id="total-users">0</div>
+                </div>
+                <div class="stats-card">
+                    <h3>Verified Users</h3>
+                    <div class="value" id="verified-users">0</div>
+                </div>
+                <div class="stats-card">
+                    <h3>Admin Users</h3>
+                    <div class="value" id="admin-users">0</div>
+                </div>
+                <div class="stats-card">
+                    <h3>New This Month</h3>
+                    <div class="value" id="new-users">0</div>
+                </div>
+            </div>
+            
+            <div class="filter-controls">
+                <div class="form-group">
+                    <input type="text" id="user-search" placeholder="Search users...">
+                </div>
+                <div class="form-group">
+                    <select id="user-filter" class="form-select">
+                        <option value="">All Users</option>
+                        <option value="active" selected>Active Users</option>
+                        <option value="verified">Verified</option>
+                        <option value="unverified">Unverified</option>
+                        <option value="admins">Admins</option>
+                        <option value="suspended">Suspended</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <select id="user-sort">
+                        <option value="newest">Newest First</option>
+                        <option value="oldest">Oldest First</option>
+                        <option value="name-asc">Name (A-Z)</option>
+                        <option value="name-desc">Name (Z-A)</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="table" id="users-table">
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Email</th>
+                            <th>Location</th>
+                            <th>Status</th>
+                            <th>Joined</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td colspan="6" class="loading">Loading users...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="table-footer">
+                <div class="table-pagination">
+                    <button id="prev-page" disabled><i class="fas fa-chevron-left"></i></button>
+                    <span id="page-info">Page 1 of 1</span>
+                    <button id="next-page" disabled><i class="fas fa-chevron-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- User Detail Modal -->
+    <div class="modal" id="user-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-user-name">User Details</h3>
+                <button class="modal-close" onclick="closeAllModals()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="user-detail-header">
+                    <img id="modal-user-avatar" src="images/default-avatar.jpg" alt="User">
+                    <div class="user-detail-meta">
+                        <div class="user-detail-row">
+                            <span class="label">Status:</span>
+                            <span id="modal-user-status" class="verification-badge unverified">Unverified</span>
+                        </div>
+                        <div class="user-detail-row">
+                            <span class="label">Email:</span>
+                            <span id="modal-user-email">user@example.com</span>
+                        </div>
+                        <div class="user-detail-row">
+                            <span class="label">Phone:</span>
+                            <span id="modal-user-phone">Not provided</span>
+                        </div>
+                        <div class="user-detail-row">
+                            <span class="label">Location:</span>
+                            <span id="modal-user-location">Not provided</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="user-detail-row">
+                    <span class="label">Joined:</span>
+                    <span id="modal-user-joined">January 1, 2023</span>
+                </div>
+                
+                // Reset body styles
+                document.body.style.overflow = '';
+                document.body.classList.remove('modal-open');
+                
+                // Hide emergency button
+                document.getElementById('emergency-close-btn').style.display = 'none';
+                
+                console.log('All modals have been closed');
+            }
+            
+            // Auto-close modals on page load
+            window.addEventListener('load', closeAllModals);
+            
+            // Set timer to show emergency button if a modal stays open too long
+            setTimeout(() => {
+                const anyModalVisible = Array.from(document.querySelectorAll('.modal'))
+                    .some(modal => modal.style.display === 'flex' || modal.style.display === 'block');
+                    
+                if (anyModalVisible) {
+                    document.getElementById('emergency-close-btn').style.display = 'block';
+                }
+            }, 10000); // Show after 10 seconds if a modal is stuck
+        </script>
+        
+        <aside class="admin-sidebar">
+            <div class="admin-sidebar-header">
+                <h2>Zaolink Admin</h2>
+            </div>
+            <nav class="admin-sidebar-nav">
+                <ul>
+                    <li><a href="admin.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                    <li><a href="admin-promotion-management.html"><i class="fas fa-bullhorn"></i> Promotions</a></li>
+                    <li><a href="blog-admin.html"><i class="fas fa-blog"></i> Blog Posts</a></li>
+                    <li><a href="ad-management.html"><i class="fas fa-ad"></i> Ad Management</a></li>
+                    <li><a href="success-stories-admin.html"><i class="fas fa-star"></i> Success Stories</a></li>
+                    <li><a href="user-management-admin.html" class="active"><i class="fas fa-users"></i> Users</a></li>
+                    <li><a href="index.html"><i class="fas fa-globe"></i> View Site</a></li>
+                    <li><a href="login.html" id="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                </ul>
+            </nav>
+        </aside>
+        
+        <main class="admin-main">
+            <div class="admin-header">
+                <h1>User Management</h1>
+                <div class="header-actions">
+                    <button id="refresh-btn" class="btn btn-outline">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                    <button id="export-btn" class="btn btn-outline">
+                        <i class="fas fa-download"></i> Export
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+        <!-- Import scripts -->
+        <script src="js/main.js" type="module"></script>
+        <script src="js/firebase.js" type="module"></script>
+        <script src="js/auth.js" type="module"></script>
+        <script src="js/admin.js" type="module"></script>
+        
+        <script type="module">
+            import { verifyAdmin, getAllUsers, verifyFarmer, toggleAdminStatus, suspendUser } from './js/admin.js';
+            import { logout } from './js/auth.js';
+            import { db, collection, query, where, getDocs, orderBy, getDoc, doc } from './js/firebase.js';
+            
+            let allUsers = [];
+            let currentPage = 1;
+            let currentUserId = null;
+            const itemsPerPage = 10;
+            
+            document.addEventListener('DOMContentLoaded', async () => {
+                try {
+                    // Verify admin status
+                    await verifyAdmin();
+                    
+                    // Load users data
+                    await loadUsers();
+                    
+                    // Event listeners
+                    document.getElementById('refresh-btn').addEventListener('click', loadUsers);
+                    document.getElementById('logout-btn').addEventListener('click', async () => {
+                        await logout();
+                        window.location.href = 'login.html';
+                    });
+                    
+                    // Search and filter
+                    document.getElementById('user-search').addEventListener('input', filterUsers);
+                    document.getElementById('user-filter').addEventListener('change', filterUsers);
+                    document.getElementById('user-sort').addEventListener('change', sortUsers);
+                    
+                    // Pagination
+                    document.getElementById('prev-page').addEventListener('click', () => {
+                        if (currentPage > 1) {
+                            currentPage--;
+                            renderUsers();
+                        }
+                    });
+                    
+                    document.getElementById('next-page').addEventListener('click', () => {
+                        const totalPages = Math.ceil(allUsers.length / itemsPerPage);
+                        if (currentPage < totalPages) {
+                            currentPage++;
+                            renderUsers();
+                        }
+                    });
+                    
+                    // Modal close
+                    document.querySelectorAll('.modal-close').forEach(btn => {
+                        btn.addEventListener('click', closeAllModals);
+                    });
+                    
+                    // Export button
+                    document.getElementById('export-btn').addEventListener('click', exportUsers);
+                    
+                } catch (error) {
+                    console.error('Initialization error:', error);
+                    showNotification(`Error initializing page: ${error.message || 'Unknown error'}`, 'error');
+                }
+            });
+            
+            async function loadUsers() {
+                const tableBody = document.querySelector('#users-table tbody');
+                tableBody.innerHTML = '<tr><td colspan="6" class="loading"><i class="fas fa-spinner fa-spin"></i> Loading users...</td></tr>';
+                
+                try {
+                    const result = await getAllUsers();
+                    
+                    if (result.success) {
+                        allUsers = result.users;
+                        updateUserStats(allUsers);
+                        renderUsers();
+                    } else {
+                        throw new Error(result.error);
+                    }
+                } catch (error) {
+                    tableBody.innerHTML = `<tr><td colspan="6" class="error"><i class="fas fa-exclamation-circle"></i> Error loading users: ${error.message}</td></tr>`;
+                    console.error("Error loading users:", error);
+                    showNotification(`Error loading users: ${error.message}`, 'error');
+                }
+            }
+            
+            function updateUserStats(users) {
+                const total = users.length;
+                const verified = users.filter(u => u.verified).length;
+                const admins = users.filter(u => u.isAdmin).length;
+                const thisMonth = users.filter(u => {
+                    const joinDate = u.createdAt instanceof Date ? u.createdAt : u.createdAt.toDate();
+                    const now = new Date();
+                    return joinDate.getMonth() === now.getMonth() && joinDate.getFullYear() === now.getFullYear();
+                }).length;
+                
+                document.getElementById('total-users').textContent = total;
+                document.getElementById('verified-users').textContent = verified;
+                document.getElementById('admin-users').textContent = admins;
+                document.getElementById('new-users').textContent = thisMonth;
+            }
+            
+            function renderUsers() {
+                const tableBody = document.querySelector('#users-table tbody');
+                const startIdx = (currentPage - 1) * itemsPerPage;
+                const endIdx = startIdx + itemsPerPage;
+                const paginatedUsers = allUsers.slice(startIdx, endIdx);
+                
+                if (paginatedUsers.length === 0) {
+                    tableBody.innerHTML = '<tr><td colspan="6" class="loading">No users found</td></tr>';
+                    return;
+                }
+                
+                tableBody.innerHTML = '';
+                
+                paginatedUsers.forEach(user => {
+                    const joinDate = (user.createdAt instanceof Date ? user.createdAt : user.createdAt.toDate()).toLocaleDateString('en-US', {
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric'
+                    });
+                    
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>
+                            <div class="user-cell">
+                                <img src="${user.photoUrl || 'images/default-avatar.jpg'}" alt="${user.name}" class="user-avatar">
+                                <span>${user.name}</span>
+                            </div>
+                        </td>
+                        <td>${user.email}</td>
+                        <td>${user.location || 'N/A'}</td>
+                        <td>
+                            ${user.verified ? '<span class="verification-badge verified">Verified</span>' : '<span class="verification-badge unverified">Unverified</span>'}
+                            ${user.isAdmin ? '<span class="verification-badge admin-badge">Admin</span>' : ''}
+                            ${user.suspended ? '<span class="verification-badge suspend-badge">Suspended</span>' : ''}
+                        </td>
+                        <td>${joinDate}</td>
+                        <td>
+                            <div class="user-actions">
+                                <button class="btn-icon view-user" data-id="${user.id}" title="View Details">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                ${!user.verified ? `
+                                    <button class="btn-icon verify-user" data-id="${user.id}" title="Verify Farmer">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                ` : ''}
+                                ${!user.isAdmin ? `
+                                    <button class="btn-icon make-admin" data-id="${user.id}" title="Make Admin">
+                                        <i class="fas fa-user-shield"></i>
+                                    </button>
+                                ` : ''}
+                                <button class="btn-icon ${user.suspended ? 'unsuspend-user' : 'suspend-user'}" data-id="${user.id}" title="${user.suspended ? 'Unsuspend User' : 'Suspend User'}">
+                                    <i class="fas ${user.suspended ? 'fa-user-check' : 'fa-user-slash'}"></i>
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                    tableBody.appendChild(row);
+                    
+                    // Add event listeners
+                    const viewButton = row.querySelector('.view-user');
+                    viewButton.addEventListener('click', () => showUserModal(user));
+                    
+                    const verifyButton = row.querySelector('.verify-user');
+                    if (verifyButton) {
+                        verifyButton.addEventListener('click', async (e) => {
+                            e.stopPropagation();
+                            await verifyUser(user.id);
+                        });
+                    }
+                    
+                    const adminButton = row.querySelector('.make-admin');
+                    if (adminButton) {
+                        adminButton.addEventListener('click', async (e) => {
+                            e.stopPropagation();
+                            await makeAdmin(user.id, true);
+                        });
+                    }
+                    
+                    const suspendButton = row.querySelector('.suspend-user, .unsuspend-user');
+                    if (suspendButton) {
+                        suspendButton.addEventListener('click', async (e) => {
+                            e.stopPropagation();
+                            const isSuspending = e.target.closest('button').classList.contains('suspend-user');
+                            await toggleSuspension(user.id, isSuspending);
+                        });
+                    }
+                });
+                
+                updatePagination();
+            }
+            
+            function filterUsers() {
+                const searchTerm = document.getElementById('user-search').value.toLowerCase();
+                const filterValue = document.getElementById('user-filter').value;
+                
+                let filtered = [...allUsers]; // Create a copy to filter
+                
+                // Apply search filter
+                if (searchTerm) {
+                    filtered = filtered.filter(user => 
+                        user.name.toLowerCase().includes(searchTerm) || 
+                        user.email.toLowerCase().includes(searchTerm) ||
+                        (user.location && user.location.toLowerCase().includes(searchTerm))
+                    );
+                }
+                
+                // Apply status filter
+                switch(filterValue) {
+                    case 'verified':
+                        filtered = filtered.filter(user => user.verified && !user.suspended);
+                        break;
+                    case 'unverified':
+                        filtered = filtered.filter(user => !user.verified && !user.suspended);
+                        break;
+                    case 'admins':
+                        filtered = filtered.filter(user => user.isAdmin); // Show all admins regardless of suspension
+                        break;
+                    case 'suspended':
+                        filtered = filtered.filter(user => user.suspended);
+                        break;
+                    case 'active':
+                        filtered = filtered.filter(user => !user.suspended);
+                        break;
+                    // 'all' case is handled by default (no filter applied)
+                }
+                
+                // Apply sorting (reusing the existing sort function)
+                sortUsers(filtered);
+            }
+            
+            function sortUsers(users = null) {
+                const sortValue = document.getElementById('user-sort').value;
+                
+                // If users is not provided, use the allUsers array
+                const usersToSort = users || [...allUsers];
+                
+                switch(sortValue) {
+                    case 'newest':
+                        usersToSort.sort((a, b) => {
+                            const dateA = a.createdAt instanceof Date ? a.createdAt : a.createdAt.toDate();
+                            const dateB = b.createdAt instanceof Date ? b.createdAt : b.createdAt.toDate();
+                            return dateB - dateA;
+                        });
+                        break;
+                    case 'oldest':
+                        usersToSort.sort((a, b) => {
+                            const dateA = a.createdAt instanceof Date ? a.createdAt : a.createdAt.toDate();
+                            const dateB = b.createdAt instanceof Date ? b.createdAt : b.createdAt.toDate();
+                            return dateA - dateB;
+                        });
+                        break;
+                    case 'name-asc':
+                        usersToSort.sort((a, b) => a.name.localeCompare(b.name));
+                        break;
+                    case 'name-desc':
+                        usersToSort.sort((a, b) => b.name.localeCompare(a.name));
+                        break;
+                }
+                
+                // If users were provided, use them for rendering
+                if (users) {
+                    allUsers = usersToSort;
+                }
+                
+                currentPage = 1;
+                renderUsers();
+            }
+            
+            function updatePagination() {
+                const totalPages = Math.ceil(allUsers.length / itemsPerPage);
+                document.getElementById('page-info').textContent = `Page ${currentPage} of ${totalPages}`;
+                
+                document.getElementById('prev-page').disabled = currentPage <= 1;
+                document.getElementById('next-page').disabled = currentPage >= totalPages;
+            }
+            
+            async function showUserModal(user) {
+                currentUserId = user.id;
+                const modal = document.getElementById('user-modal');
+                
+                // Set user data
+                document.getElementById('modal-user-name').textContent = user.name;
+                document.getElementById('modal-user-avatar').src = user.photoUrl || 'images/default-avatar.jpg';
+                document.getElementById('modal-user-email').textContent = user.email;
+                document.getElementById('modal-user-phone').textContent = user.phone || 'N/A';
+                document.getElementById('modal-user-location').textContent = user.location || 'N/A';
+                
+                // Set status badges
+                const statusBadge = document.getElementById('modal-user-status');
+                statusBadge.textContent = user.verified ? 'Verified' : 'Unverified';
+                statusBadge.className = `verification-badge ${user.verified ? 'verified' : 'unverified'}`;
+                
+                // Set dates
+                const joinDate = user.createdAt instanceof Date ? user.createdAt : user.createdAt.toDate();
+                document.getElementById('modal-user-joined').textContent = joinDate.toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+                
+                document.getElementById('modal-user-last-active').textContent = user.lastLogin 
+                    ? new Date(user.lastLogin).toLocaleDateString() 
+                    : 'Never';
+                
+                // Load user stats
+                await loadUserStats(user.id);
+                
+                // Set up action buttons
+                const verifyBtn = document.getElementById('toggle-verify-btn');
+                verifyBtn.textContent = user.verified ? 'Revoke Verification' : 'Verify Farmer';
+                verifyBtn.onclick = async () => {
+                    await verifyUser(user.id, !user.verified);
+                    closeAllModals();
+                };
+                
+                const adminBtn = document.getElementById('toggle-admin-btn');
+                adminBtn.textContent = user.isAdmin ? 'Remove Admin' : 'Make Admin';
+                adminBtn.onclick = async () => {
+                    await makeAdmin(user.id, !user.isAdmin);
+                    closeAllModals();
+                };
+                
+                const suspendBtn = document.getElementById('suspend-user-btn');
+                suspendBtn.textContent = user.suspended ? 'Unsuspend User' : 'Suspend User';
+                suspendBtn.className = user.suspended ? 'btn btn-outline' : 'btn btn-danger';
+                suspendBtn.onclick = async () => {
+                    await suspendUserAccount(user.id, !user.suspended);
+                    closeAllModals();
+                };
+                
+                modal.style.display = 'flex';
+            }
+            
+            async function loadUserStats(userId) {
+                try {
+                    // Get user's posts count
+                    const postsQuery = query(
+                    collection(db, "posts"),
+                    where("userId", "==", userId)
+                );
+                const postsSnapshot = await getDocs(postsQuery);
+                document.getElementById('user-posts-count').textContent = postsSnapshot.size;
+                
+                // Get promoted posts count
+                const promotedQuery = query(
+                    collection(db, "posts"),
+                    where("userId", "==", userId),
+                    where("promotion.paid", "==", true)
+                );
+                const promotedSnapshot = await getDocs(promotedQuery);
+                document.getElementById('user-promotions-count').textContent = promotedSnapshot.size;
+                
+                // For sales count (would need transactions collection)
+                document.getElementById('user-sales-count').textContent = '0'; // Placeholder
+                
+                // Load detailed promotion history
+                await loadPromotionHistory(userId);
+                
+            } catch (error) {
+                console.error("Error loading user stats:", error);
+                showNotification("Error loading user stats", "error");
+            }
+        }
+        
+        async function loadPromotionHistory(userId) {
+            const promotionsContainer = document.createElement('div');
+            promotionsContainer.id = 'user-promotions-container';
+            promotionsContainer.innerHTML = '<p class="loading"><i class="fas fa-spinner fa-spin"></i> Loading promotion history...</p>';
+            
+            // Check if the container already exists
+            const existingContainer = document.getElementById('user-promotions-container');
+            if (existingContainer) {
+                existingContainer.parentNode.replaceChild(promotionsContainer, existingContainer);
+            } else {
+                // Create promotions section and add it to the modal
+                const promotionsSection = document.createElement('div');
+                promotionsSection.className = 'promotions-section';
+                promotionsSection.style.marginTop = '25px';
+                promotionsSection.innerHTML = '<h3>Promotion History</h3>';
+                promotionsSection.appendChild(promotionsContainer);
+                
+                document.querySelector('.modal-body').appendChild(promotionsSection);
+            }
+            
+            try {
+                // Query promotions collection for this user
+                const promotionsQuery = query(
+                    collection(db, 'promotions'),
+                    where('userId', '==', userId),
+                    orderBy('startDate', 'desc')
+                );
+                
+                const promotionsSnapshot = await getDocs(promotionsQuery);
+                const promotions = [];
+                
+                promotionsSnapshot.forEach(doc => {
+                    promotions.push({
+                        id: doc.id,
+                        ...doc.data()
+                    });
+                });
+                
+                if (promotions.length === 0) {
+                    promotionsContainer.innerHTML = '<p>No promotions found for this user.</p>';
+                    return;
+                }
+                
+                // Create table to display promotions
+                let tableHtml = `
+                    <table class="table" style="margin-top: 10px;">
+                        <thead>
+                            <tr>
+                                <th>Post Title</th>
+                                <th>Plan</th>
+                                <th>Start Date</th>
+                                <th>End Date</th>
+                                <th>Status</th>
+                                <th>Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+                
+                for (const promo of promotions) {
+                    // Get post details
+                    let postTitle = 'Unknown Post';
+                    if (promo.postId) {
+                        try {
+                            const postDoc = await getDoc(doc(db, 'posts', promo.postId));
+                            if (postDoc.exists()) {
+                                postTitle = postDoc.data().title || 'Untitled Post';
+                            }
+                        } catch (error) {
+                            console.error('Error fetching post:', error);
+                        }
+                    }
+                    
+                    // Format dates
+                    const startDate = promo.startDate instanceof Date ? 
+                        promo.startDate : 
+                        promo.startDate.toDate ? promo.startDate.toDate() : new Date(promo.startDate);
+                    
+                    const endDate = promo.endDate instanceof Date ? 
+                        promo.endDate : 
+                        promo.endDate.toDate ? promo.endDate.toDate() : new Date(promo.endDate);
+                    
+                    const now = new Date();
+                    const status = now > endDate ? 'Expired' : now < startDate ? 'Scheduled' : 'Active';
+                    
+                    tableHtml += `
+                        <tr>
+                            <td>${postTitle}</td>
+                            <td>${promo.plan || 'Standard'}</td>
+                            <td>${startDate.toLocaleDateString()}</td>
+                            <td>${endDate.toLocaleDateString()}</td>
+                            <td>
+                                <span class="verification-badge ${status === 'Active' ? 'verified' : status === 'Expired' ? 'unverified' : 'admin-badge'}">
+                                    ${status}
+                                </span>
+                            </td>
+                            <td>${promo.amount ? '$' + promo.amount.toFixed(2) : 'N/A'}</td>
+                        </tr>
+                    `;
+                }
+                
+                tableHtml += `
+                        </tbody>
+                    </table>
+                `;
+                
+                promotionsContainer.innerHTML = tableHtml;
+                
+            } catch (error) {
+                console.error('Error loading promotions:', error);
+                promotionsContainer.innerHTML = `<p class="error"><i class="fas fa-exclamation-circle"></i> Error loading promotions: ${error.message}</p>`;
+            }
+        }
+        
+        async function verifyUser(userId, status = true) {
+            try {
+                const result = await verifyFarmer(userId, status);
+                if (result.success) {
+                    await loadUsers();
+                    showNotification(`User ${status ? 'verified' : 'verification revoked'} successfully`, 'success');
+                } else {
+                    throw new Error(result.error || 'Unknown error');
+                }
+            } catch (error) {
+                console.error("Error verifying user:", error);
+                showNotification(`Error verifying user: ${error.message}`, 'error');
+            }
+        }
+        
+        async function toggleSuspension(userId, suspend) {
+            const action = suspend ? 'suspend' : 'unsuspend';
+            if (!confirm(`Are you sure you want to ${action} this user?`)) {
+                return;
+            }
+            
+            try {
+                const result = await suspendUser(userId, suspend);
+                if (result.success) {
+                    await loadUsers();
+                    showNotification(`User ${action}ed successfully`, 'success');
+                } else {
+                    throw new Error(result.error || 'Unknown error');
+                }
+            } catch (error) {
+                console.error(`Error ${action}ing user:`, error);
+                showNotification(`Error ${action}ing user: ${error.message}`, 'error');
+            }
+        }
+        
+        function exportUsers() {
+            try {
+                // Create CSV content
+                let csvContent = "data:text/csv;charset=utf-8,";
+                
+                // Headers
+                csvContent += "Name,Email,Phone,Location,Status,Joined,Last Active\n";
+                
+                // Data rows
+                allUsers.forEach(user => {
+                    const joinDate = user.createdAt instanceof Date ? user.createdAt : user.createdAt.toDate();
+                    const lastLogin = user.lastLogin ? new Date(user.lastLogin) : null;
+                    
+                    const row = [
+                        `"${user.name}"`,
+                        `"${user.email}"`,
+                        `"${user.phone || ''}"`,
+                        `"${user.location || ''}"`,
+                        user.verified ? 'Verified' : 'Unverified',
+                        joinDate.toLocaleDateString(),
+                        lastLogin ? lastLogin.toLocaleDateString() : 'Never'
+                    ].join(",");
+                    
+                    csvContent += row + "\n";
+                });
+                
+                // Create download link
+                const encodedUri = encodeURI(csvContent);
+                const link = document.createElement("a");
+                link.setAttribute("href", encodedUri);
+                link.setAttribute("download", `zaolink_users_${new Date().toISOString().split('T')[0]}.csv`);
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                
+                showNotification('Users exported successfully', 'success');
+            } catch (error) {
+                console.error('Error exporting users:', error);
+                showNotification(`Error exporting users: ${error.message}`, 'error');
+            }
+        }
+        
+        function showNotification(message, type = 'info') {
+            // Remove any existing notifications
+            const existingNotifications = document.querySelectorAll('.notification');
+            existingNotifications.forEach(notification => {
+                notification.classList.add('notification-hide');
+                setTimeout(() => notification.remove(), 300);
+            });
+            
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'}"></i>
+                <span>${message}</span>
+                <button class="close-notification">&times;</button>
+            `;
+            
+            // Add to document
+            document.body.appendChild(notification);
+            
+            // Add close button handler
+            notification.querySelector('.close-notification').addEventListener('click', () => {
+                notification.classList.add('notification-hide');
+                setTimeout(() => notification.remove(), 300);
+            });
+            
+            // Auto-remove after 5 seconds
+            setTimeout(() => {
+                if (document.body.contains(notification)) {
+                    notification.classList.add('notification-hide');
+                    setTimeout(() => notification.remove(), 300);
+                }
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

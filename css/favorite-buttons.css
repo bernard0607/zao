@@ -1,0 +1,104 @@
+/* Favorite Button Styles */
+.post-card-img {
+    position: relative;
+}
+
+.favorite-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background-color: white;
+    border: none;
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    z-index: 10;
+    transition: all 0.3s ease;
+}
+
+.favorite-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+}
+
+.favorite-btn i {
+    font-size: 18px;
+    color: #666;
+    transition: all 0.3s ease;
+}
+
+.favorite-btn:hover i {
+    color: #e74c3c;
+}
+
+.favorite-btn.active i {
+    color: #e74c3c;
+}
+
+/* Promotion badge styles */
+.post-card-promoted {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: bold;
+    text-transform: uppercase;
+    border-radius: 3px;
+    color: white;
+    z-index: 5;
+}
+
+.daily-promo {
+    background: linear-gradient(135deg, #ff4e50, #f9d423);
+}
+
+.weekly-promo {
+    background: linear-gradient(135deg, #f2994a, #f2c94c);
+}
+
+.monthly-promo {
+    background: linear-gradient(135deg, #4776e6, #8e54e9);
+}
+
+.promoted {
+    background: linear-gradient(135deg, #00b09b, #96c93d);
+}
+
+/* Animation for favorite button when clicked */
+@keyframes heartPulse {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.2);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+.favorite-btn.active i.fas {
+    animation: heartPulse 0.5s ease;
+}
+
+/* Post card hover effect */
+.post-card {
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.post-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+}
+
+/* Make sure favorite button is clearly visible on hover */
+.post-card:hover .favorite-btn {
+    opacity: 1;
+}
